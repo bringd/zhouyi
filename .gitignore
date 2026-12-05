@@ -81,3 +81,19 @@ screenshots/
 # package manager toggles, etc. Project-level policy belongs in
 # package.json's `packageManager` field instead.
 .npmrc
+
+# Agent scratch: one-off fix/score scripts, plan-score JSON, audit notes.
+# Not source, not a decision record — regenerate or drop freely.
+.tmp/
+
+# Headless-Chrome profiles written by scripts/baseline-shots.mjs and the
+# docs/mockups/**/render.mjs helpers. Tens of MB of browser cache; the
+# screenshots themselves stay tracked, the profile never does.
+.chrome-profile*/
+
+# Regenerable renders: docs/mockups/2026-12-01-b-redesign/shots/ is written by
+# `node render.mjs` in that folder (see its README). The HTML/CSS sources and
+# render.mjs are the artifact; the PNGs are reproducible output.
+# NOTE: docs/mockups/2026-12-01-baseline/ is deliberately NOT ignored — those
+# 22 shots are the only record of production as it looked before the revamp.
+docs/mockups/2026-12-01-b-redesign/shots/
