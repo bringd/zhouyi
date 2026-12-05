@@ -1,0 +1,167 @@
+/* ==========================================================================
+   山海长卷 · 设计令牌
+   --------------------------------------------------------------------------
+   一个方向，三套外观：版式、节奏、组件、动效全部来自这里；
+   外观只改「纸、墨、色、题签、插画」五组变量，不改结构。
+   生产迁移时，这一层对应 src/styles/tokens.css + 各外观的变量覆盖。
+   ========================================================================== */
+
+:root {
+  /* ---- 版式尺寸：一套模数，全站复用 ---- */
+  --measure: 1180px;      /* 长卷最大宽度 */
+  --measure-narrow: 880px; /* 阅读栏宽度 */
+  --gutter: 32px;
+  --gutter-lg: 64px;
+  --rhythm: 96px;   /* 章节间距 */
+  --rhythm-sm: 56px;
+  --rhythm-xs: 32px;
+
+  /* ---- 字号阶梯 ---- */
+  --fs-display: 60px;
+  --fs-h1: 44px;
+  --fs-h2: 32px;
+  --fs-h3: 24px;
+  --fs-h4: 19px;
+  --fs-body: 16px;
+  --fs-small: 14px;
+  --fs-caption: 13px;
+  --fs-micro: 11px;
+  --lh-tight: 1.2;
+  --lh-heading: 1.35;
+  --lh-body: 1.85;
+
+  /* ---- 间距阶梯 ---- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 64px;
+  --sp-9: 96px;
+
+  /* ---- 形状 ---- */
+  --r-xs: 2px;
+  --r-sm: 4px;
+  --r-md: 8px;
+  --r-lg: 16px;
+  --r-arch: 999px 999px 8px 8px; /* 长卷题签的拱顶 */
+  --rule: 1px;
+
+  /* ---- 动效 ---- */
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-fast: 160ms;
+  --dur: 260ms;
+  --dur-slow: 520ms;
+
+  /* ---- 字体：衬线讲「卷」，无衬线讲「读」 ---- */
+  --font-display: 'Songti SC', 'Noto Serif SC', 'Source Han Serif SC', 'STSong', serif;
+  --font-kai: 'Kaiti SC', 'STKaiti', 'KaiTi', 'Songti SC', serif;
+  --font-body: -apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --font-mono: 'SFMono-Regular', 'Cascadia Code', 'Consolas', monospace;
+
+  /* ---- 印章 ---- */
+  --seal-size: 40px;
+}
+
+/* ==========================================================================
+   外观一：青岚书院 —— 米白纸、石青墨、淡金线；长卷横舒，留白最宽
+   ========================================================================== */
+:root,
+[data-appearance='qinglan'] {
+  --paper: #f5f4ec;
+  --paper-2: #fbfaf4;
+  --paper-3: #eceae0;
+  --ink: #263e34;
+  --ink-2: #4a6357;
+  --ink-3: #7d8f86;
+  --rule-color: rgba(38, 62, 52, 0.14);
+  --rule-strong: rgba(38, 62, 52, 0.32);
+  --accent: #355e4b;
+  --accent-2: #5c8068;
+  --accent-soft: rgba(53, 94, 75, 0.09);
+  --gold: #b99b62;
+  --seal: #8f3b31;
+
+  --plate-bg: #2f4f41;
+  --plate-ink: #f1efe3;
+  --plate-gold: #cbb47f;
+
+  --illust-far: #c8d6c8;
+  --illust-mid: #93b09b;
+  --illust-near: #5f8571;
+  --illust-sun: #d9c48d;
+  --illust-water: #e7ece2;
+
+  --shadow-card: 0 1px 2px rgba(38, 62, 52, 0.05), 0 12px 32px -18px rgba(38, 62, 52, 0.28);
+}
+
+/* ==========================================================================
+   外观二：朱砂档案 —— 暖纸、朱砂、墨线界格；把长卷装成册页
+   ========================================================================== */
+[data-appearance='zhusha'] {
+  --paper: #f3ecdd;
+  --paper-2: #faf5e9;
+  --paper-3: #e8dfcc;
+  --ink: #382c25;
+  --ink-2: #5b4a40;
+  --ink-3: #8a7668;
+  --rule-color: rgba(56, 44, 37, 0.16);
+  --rule-strong: rgba(56, 44, 37, 0.38);
+  --accent: #a33a2e;
+  --accent-2: #bd5b4a;
+  --accent-soft: rgba(163, 58, 46, 0.08);
+  --gold: #a98a53;
+  --seal: #8e2f24;
+
+  --plate-bg: #3b2b24;
+  --plate-ink: #f6efe2;
+  --plate-gold: #c6a978;
+
+  --illust-far: #dcd0b8;
+  --illust-mid: #b5a184;
+  --illust-near: #8c7458;
+  --illust-sun: #c98a6d;
+  --illust-water: #efe6d4;
+
+  --shadow-card: 0 1px 2px rgba(56, 44, 37, 0.06), 0 12px 30px -18px rgba(56, 44, 37, 0.3);
+}
+
+/* ==========================================================================
+   外观三：夜航观象 —— 深底、淡金描线、月白字；长卷变成星图
+   ========================================================================== */
+[data-appearance='yehang'] {
+  --paper: #101f23;
+  --paper-2: #16292e;
+  --paper-3: #1d343a;
+  --ink: #ecebdc;
+  --ink-2: #c3c6b8;
+  --ink-3: #93a09c;
+  --rule-color: rgba(236, 235, 220, 0.14);
+  --rule-strong: rgba(236, 235, 220, 0.3);
+  --accent: #d9c690;
+  --accent-2: #e7d8ac;
+  --accent-soft: rgba(217, 198, 144, 0.12);
+  --gold: #d9c690;
+  --seal: #c2685a;
+
+  --plate-bg: #d9c690;
+  --plate-ink: #1b2f33;
+  --plate-gold: #6f5d33;
+
+  --illust-far: #23424a;
+  --illust-mid: #2f5a63;
+  --illust-near: #43767c;
+  --illust-sun: #e4d3a2;
+  --illust-water: #16292e;
+
+  --shadow-card: 0 1px 0 rgba(236, 235, 220, 0.06), 0 18px 40px -22px rgba(0, 0, 0, 0.7);
+}
+
+/* 深色外观下，阴影与图片混合模式要反一下 */
+[data-appearance='yehang'] img,
+[data-appearance='yehang'] svg {
+  color-scheme: dark;
+}

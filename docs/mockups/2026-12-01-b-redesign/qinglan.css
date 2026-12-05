@@ -1,0 +1,60 @@
+/* ==========================================================================
+   青岚书院 —— 「长卷横舒」
+   品牌主张：山水、阅读、松弛。
+   结构不动，只把留白放宽、线条放松、插画降温，让页面像摊开的一幅青绿长卷。
+   ========================================================================== */
+
+[data-appearance='qinglan'] .hero {
+  padding-block: calc(var(--sp-9) + 8px) var(--sp-8);
+}
+
+/* 长卷的横势：首页与结果页的章节间距更大一档 */
+[data-appearance='qinglan'] .section {
+  padding-block: calc(var(--rhythm-sm) + 8px);
+}
+
+/* 卡片：只留一层极淡的纸边，不用重投影 */
+[data-appearance='qinglan'] .hex-card,
+[data-appearance='qinglan'] .mini-card,
+[data-appearance='qinglan'] .leaf {
+  box-shadow: none;
+  border-color: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+[data-appearance='qinglan'] .leaf::before {
+  /* 青岚的卷边替成一条淡淡的青线 */
+  background: linear-gradient(to right, transparent, color-mix(in srgb, var(--accent) 34%, transparent), transparent);
+}
+
+/* 题签：长卷上的木牌，边角更软 */
+[data-appearance='qinglan'] .plate {
+  border-radius: 3px 3px 6px 6px;
+  letter-spacing: 0.4em;
+}
+
+/* 主按钮：青绿实底，不用渐变，保持平涂 */
+[data-appearance='qinglan'] .btn--primary {
+  box-shadow: 0 10px 26px -18px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+/* 拱顶插画：青岚最高、最圆，强调「留白宽舒」 */
+[data-appearance='qinglan'] .hero__art {
+  border-radius: 320px 320px var(--r-sm) var(--r-sm);
+}
+
+/* 六爻线更细，像铅笔线 */
+[data-appearance='qinglan'] .yao {
+  height: 6px;
+  opacity: 0.92;
+}
+
+/* 今日卦境的引文首字：青岚用石青，不用墨 */
+[data-appearance='qinglan'] .daily__text p:first-of-type::first-letter {
+  color: var(--accent);
+  font-size: 2.6em;
+}
+
+/* 页眉的分隔线更淡 */
+[data-appearance='qinglan'] .topbar {
+  border-bottom-color: color-mix(in srgb, var(--accent) 12%, transparent);
+}

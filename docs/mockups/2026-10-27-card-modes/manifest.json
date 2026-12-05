@@ -1,0 +1,42 @@
+{
+  "mainId": 53,
+  "changedId": 20,
+  "movingLine": 3,
+  "numbers": [
+    103,
+    101,
+    603
+  ],
+  "sections": [
+    "卦象概要",
+    "当前状态",
+    "变化原因",
+    "后续趋势",
+    "行动建议",
+    "风险提醒"
+  ],
+  "archive": {
+    "width": 1080,
+    "height": 4955
+  },
+  "sharing": [
+    {
+      "id": "banter",
+      "name": "卦象小剧场",
+      "width": 1080,
+      "height": 1440
+    },
+    {
+      "id": "debate",
+      "name": "你来解这一卦",
+      "width": 1080,
+      "height": 1440
+    },
+    {
+      "id": "resonance",
+      "name": "慢慢来也算数",
+      "width": 1080,
+      "height": 1440
+    }
+  ]
+}

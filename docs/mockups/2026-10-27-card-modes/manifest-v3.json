@@ -1,0 +1,46 @@
+{
+  "revision": 3,
+  "purpose": {
+    "collection": "完整卦例记录，不是图片下载",
+    "download": "另行组织的分享卡内容"
+  },
+  "mainId": 53,
+  "changedId": 20,
+  "movingLine": 3,
+  "question": "想调整工作方向，怎样把握节奏？",
+  "publicTopic": "关于换方向的一卦",
+  "time": "2026.10.27 08:30",
+  "numbers": [
+    103,
+    101,
+    603
+  ],
+  "completeReadingSections": [
+    "这一卦的重点",
+    "放到这次问题里",
+    "动爻提醒什么",
+    "变卦带来什么视角",
+    "现在可以怎么试",
+    "哪些信息还要核实"
+  ],
+  "images": [
+    {
+      "file": "dialogue-v3.png",
+      "name": "轻吐槽 · 想一键重启",
+      "width": 1080,
+      "height": 1440
+    },
+    {
+      "file": "tryout-v3.png",
+      "name": "有用一点 · 下一站先踩点",
+      "width": 1080,
+      "height": 1440
+    },
+    {
+      "file": "turning-v3.png",
+      "name": "有共鸣 · 慢慢转弯",
+      "width": 1080,
+      "height": 1440
+    }
+  ]
+}

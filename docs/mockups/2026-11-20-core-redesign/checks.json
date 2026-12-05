@@ -1,0 +1,12 @@
+{
+  "issues": [],
+  "interaction": {
+    "valid": true,
+    "question": "想了解近期事业的发展方向。",
+    "result": "result",
+    "theme": "c",
+    "status": "已定 3 / 3 数 · 样稿不计算真实卦象"
+  },
+  "checked": "36 layouts: 375/390/768/1440 × 3 directions × 3 screens; 18 screenshots",
+  "note": "Static mockups only. No production integration or backend requests."
+}

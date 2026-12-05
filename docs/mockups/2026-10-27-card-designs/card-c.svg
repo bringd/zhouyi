@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1440" viewBox="0 0 1080 1440"><rect width="1080" height="1440" fill="#10262b"/>
+    <defs><pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M60 0H0V60" fill="none" stroke="#294348" stroke-width=".6"/></pattern></defs>
+    <rect x="30" y="370" width="1020" height="600" fill="url(#grid)" opacity=".5"/>
+    <g fill="none" stroke="#698584" opacity=".24"><circle cx="540" cy="652" r="315"/><circle cx="540" cy="652" r="360"/><path d="M130 652h820M540 292v720"/></g>
+    <text x="72" y="99" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="29" fill="#e4d7b1" letter-spacing="4">易 象 阁 / 夜 航 观 象</text>
+    <circle cx="985" cy="88" r="13" fill="none" stroke="#e4d7b1" stroke-width="2"/>
+    <circle cx="985" cy="88" r="4" fill="#ffb395"/>
+    <text x="72" y="228" font-family="STSong, SimSun, serif" font-size="76" fill="#e4d7b1" >在变化里，</text>
+    <text x="72" y="323" font-family="STSong, SimSun, serif" font-size="76" fill="#e4d7b1" >找到自己的坐标。</text>
+    <text x="294" y="444" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="28" fill="#b2c3bc" text-anchor="middle">本卦 / 053</text>
+    <text x="786" y="444" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="28" fill="#b2c3bc" text-anchor="middle">变卦 / 020</text>
+    <g data-position="6" data-type="yang"><rect x="187" y="507" width="214" height="22" fill="#e4d7b1"/></g><g data-position="5" data-type="yang"><rect x="187" y="552" width="214" height="22" fill="#e4d7b1"/></g><g data-position="4" data-type="yin"><rect x="187" y="597" width="91.485" height="22" fill="#e4d7b1"/><rect x="309.515" y="597" width="91.485" height="22" fill="#e4d7b1"/></g><g data-position="3" data-type="yang"><rect x="187" y="642" width="214" height="22" fill="#ffb395"/><circle cx="426" cy="653" r="7" fill="#ffb395"/><text x="444" y="663" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="26" fill="#ffb395" >动</text></g><g data-position="2" data-type="yin"><rect x="187" y="687" width="91.485" height="22" fill="#e4d7b1"/><rect x="309.515" y="687" width="91.485" height="22" fill="#e4d7b1"/></g><g data-position="1" data-type="yin"><rect x="187" y="732" width="91.485" height="22" fill="#e4d7b1"/><rect x="309.515" y="732" width="91.485" height="22" fill="#e4d7b1"/></g>
+    <g data-position="6" data-type="yang"><rect x="679" y="507" width="214" height="22" fill="#e4d7b1"/></g><g data-position="5" data-type="yang"><rect x="679" y="552" width="214" height="22" fill="#e4d7b1"/></g><g data-position="4" data-type="yin"><rect x="679" y="597" width="91.485" height="22" fill="#e4d7b1"/><rect x="801.515" y="597" width="91.485" height="22" fill="#e4d7b1"/></g><g data-position="3" data-type="yin"><rect x="679" y="642" width="91.485" height="22" fill="#ffb395"/><rect x="801.515" y="642" width="91.485" height="22" fill="#ffb395"/><circle cx="918" cy="653" r="7" fill="#ffb395"/><text x="936" y="663" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="26" fill="#ffb395" >变</text></g><g data-position="2" data-type="yin"><rect x="679" y="687" width="91.485" height="22" fill="#e4d7b1"/><rect x="801.515" y="687" width="91.485" height="22" fill="#e4d7b1"/></g><g data-position="1" data-type="yin"><rect x="679" y="732" width="91.485" height="22" fill="#e4d7b1"/><rect x="801.515" y="732" width="91.485" height="22" fill="#e4d7b1"/></g>
+    <path d="M486 631h108m-16-14 16 14-16 14" stroke="#ffb395" stroke-width="2" fill="none"/>
+    <text x="294" y="860" font-family="STSong, SimSun, serif" font-size="54" fill="#e4d7b1" text-anchor="middle">风山渐</text>
+    <text x="786" y="860" font-family="STSong, SimSun, serif" font-size="54" fill="#e4d7b1" text-anchor="middle">风地观</text>
+    <rect x="333" y="915" width="414" height="59" rx="29.5" fill="#1b373b" stroke="#5a7776"/>
+    <circle cx="382" cy="944" r="5" fill="#ffb395"/>
+    <text x="566" y="955" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="30" fill="#e4d7b1" text-anchor="middle">九三动 · 由渐入观</text>
+    <text x="72" y="1030" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="27" fill="#b2c3bc" >此刻所问</text>
+    <text x="72" y="1094" font-family="STSong, SimSun, serif" font-size="41" fill="#e4d7b1" >想调整工作方向，怎样把握节奏？</text>
+    <text x="72" y="1165" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="27" fill="#b2c3bc" >解读摘要 · AI 参考</text>
+    <text x="72" y="1222" font-family="STSong, SimSun, serif" font-size="37" fill="#e4d7b1" >以渐进的方式调整方向，先验证新机会，再决定是否投</text><text x="72" y="1276" font-family="STSong, SimSun, serif" font-size="37" fill="#e4d7b1" >入。眼下更值得做的是看清岗位、团队与资源，而不是</text><text x="72" y="1330" font-family="STSong, SimSun, serif" font-size="37" fill="#e4d7b1" >急于给自己一个答案。</text>
+    <path d="M72 1354h936" fill="none" stroke="#5a7776" stroke-width="1"/>
+    <text x="72" y="1398" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="28" fill="#b2c3bc" >2026.10.27</text>
+    <text x="1008" y="1398" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="25" fill="#b2c3bc" text-anchor="end">把一时的领悟，留给以后的自己。</text></svg>

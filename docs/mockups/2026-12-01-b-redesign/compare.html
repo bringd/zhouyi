@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>山海长卷 · 三页三外观对照</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 40px;
+        background: #fbfaf5;
+        color: #2b2b2b;
+        font-family: -apple-system, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+      }
+      h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: 0.04em; font-weight: 600; }
+      p.lede { margin: 0 0 28px; color: #7a7a72; font-size: 13px; letter-spacing: 0.06em; }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+      }
+      figure { margin: 0; }
+      figure img { width: 100%; display: block; border: 1px solid #ddd9cc; border-radius: 4px; }
+      figcaption {
+        margin-top: 8px;
+        font-size: 12px;
+        color: #6c6c64;
+        letter-spacing: 0.08em;
+        display: flex;
+        justify-content: space-between;
+      }
+      figcaption b { font-weight: 600; color: #2b2b2b; }
+      .row-title {
+        grid-column: 1 / -1;
+        margin: 18px 0 0;
+        font-size: 13px;
+        letter-spacing: 0.2em;
+        color: #8a8478;
+        border-top: 1px solid #e6e2d5;
+        padding-top: 14px;
+      }
+      .row-title:first-of-type { border-top: 0; padding-top: 0; margin-top: 0; }
+    </style>
+  </head>
+  <body>
+    <h1>山海长卷 · 同一个方向，三种诠释</h1>
+    <p class="lede">首页 / 起卦 / 结果 · 1440 宽整页截图 · 结构、间距、组件完全一致，只有令牌不同</p>
+
+    <div class="grid">
+      <p class="row-title">首页 · HOME</p>
+      <figure>
+        <img src="shots/desktop-qinglan-home.png" alt="青岚 · 首页" />
+        <figcaption><b>青岚书院</b><span>纸 · 墨 · 石青</span></figcaption>
+      </figure>
+      <figure>
+        <img src="shots/desktop-zhusha-home.png" alt="朱砂 · 首页" />
+        <figcaption><b>朱砂册页</b><span>册页 · 双框 · 朱线</span></figcaption>
+      </figure>
+      <figure>
+        <img src="shots/desktop-yehang-home.png" alt="夜航 · 首页" />
+        <figcaption><b>夜航星图</b><span>墨夜 · 描金 · 星点</span></figcaption>
+      </figure>
+
+      <p class="row-title">起卦 · CAST</p>
+      <figure>
+        <img src="shots/desktop-qinglan-cast.png" alt="青岚 · 起卦" />
+        <figcaption><b>青岚书院</b><span>算子 · 竖签</span></figcaption>
+      </figure>
+      <figure>
+        <img src="shots/desktop-zhusha-cast.png" alt="朱砂 · 起卦" />
+        <figcaption><b>朱砂册页</b><span>方界 · 双线</span></figcaption>
+      </figure>
+      <figure>
+        <img src="shots/desktop-yehang-cast.png" alt="夜航 · 起卦" />
+        <figcaption><b>夜航星图</b><span>描金 · 暗底</span></figcaption>
+      </figure>
+
+      <p class="row-title">结果 · RESULT</p>
+      <figure>
+        <img src="shots/desktop-qinglan-result.png" alt="青岚 · 结果" />
+        <figcaption><b>青岚书院</b><span>双卷对读</span></figcaption>
+      </figure>
+      <figure>
+        <img src="shots/desktop-zhusha-result.png" alt="朱砂 · 结果" />
+        <figcaption><b>朱砂册页</b><span>册页摊开</span></figcaption>
+      </figure>
+      <figure>
+        <img src="shots/desktop-yehang-result.png" alt="夜航 · 结果" />
+        <figcaption><b>夜航星图</b><span>夜读一卷</span></figcaption>
+      </figure>
+    </div>
+  </body>
+</html>

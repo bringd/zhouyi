@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>易象阁 · 收藏完整解读，下载趣味卦卡</title>
+  <link rel="stylesheet" href="content-preview.css">
+</head>
+<body>
+<main>
+  <div class="eyebrow">易象阁 / 内容与用途 / 第三轮设计稿</div>
+  <h1>收藏这一卦，分享一句有意思的话。</h1>
+  <p class="intro">收藏留住完整卦例；下载把这次解读另写成一张朋友能看懂、能接话的卡。</p>
+
+  <nav class="mode-switch" aria-label="查看收藏或下载的内容设计">
+    <button type="button" data-mode="collection" aria-pressed="false" aria-controls="collection-panel"><span class="mode-icon" aria-hidden="true">册</span><span><strong>收藏 · 完整卦例</strong><small>留在「我的卦册」，以后回来接着看</small></span></button>
+    <button type="button" data-mode="sharing" aria-pressed="true" aria-controls="sharing-panel"><span class="mode-icon" aria-hidden="true">卡</span><span><strong>下载 · 趣味卦卡</strong><small>把卦意写成短内容，保存图片再分享</small></span></button>
+  </nav>
+
+  <section id="sharing-panel" aria-labelledby="sharing-title">
+    <div class="panel-heading"><div><div class="eyebrow">给朋友看的内容</div><h2 id="sharing-title">同一卦，三种说法。</h2></div><p>示例：风山渐 · 九三动 → 风地观<br>话题：想换个工作方向</p></div>
+    <div class="content-note"><b>这次具体说什么？</b>渐，循序推进；九三，留意冒进、保留退路；变观，先观察并核实。下面三版都从这层意思出发。</div>
+    <div class="cards">{{cards}}</div>
+    <div class="content-recipe"><h3>下载卡的内容结构</h3><div class="recipe-grid"><p><b>一句想转发的话</b>把这次提问与卦意写成有记忆点的开头。</p><p><b>一个具体提醒</b>结合本卦、动爻和变卦，落到能理解的行动。</p><p><b>一个能接的话题</b>让朋友有话可说，保留不同理解的空间。</p></div><p class="fine-print">正式制作时可编辑话题和文案，默认不带原问题、三数或个人感言。每次随实际卦例改写；图中是设计示例。</p></div>
+  </section>
+
+  <section id="collection-panel" aria-labelledby="collection-title" hidden>
+    <div class="panel-heading"><div><div class="eyebrow">留给自己回看的内容</div><h2 id="collection-title">先看重点，再读完整解读。</h2></div><p>收藏的是一条完整记录<br>卦册封面方便找到，正文完整保留</p></div>
+    <div class="collection-layout">
+      <aside>
+        <h3 class="aside-heading">在「我的卦册」里</h3>
+        <a class="record-cover" href="#collection-detail"><div class="cover-meta"><span>{{time}}</span><span>三数起卦</span></div><div class="cover-mark" aria-hidden="true">渐</div><h3>{{question}}</h3><div class="record-badge">风山渐 · 九三动 → 风地观</div><p>{{recap}}</p><span class="cover-open">打开完整卦例 <span aria-hidden="true">↗</span></span></a>
+        <p class="fine-print">封面放原问题与回看重点。点击可跳到本页完整内容；此处为设计示例。</p>
+      </aside>
+      <article class="record-detail" id="collection-detail" tabindex="-1" aria-label="收藏后的完整卦例示例">
+        <div class="record-topline"><span>我的卦册 / 完整卦例</span><span>设计示例</span></div>
+        <h2>{{collectionTitle}}</h2>
+        <div class="original-question"><span>当时问的是</span><p>{{question}}</p></div>
+        <div class="record-pair">{{recordPair}}</div>
+        <div class="recap"><div class="eyebrow">这一卦的回看重点</div><p>{{recap}}</p><span>解读中的行动建议</span><p>{{action}}</p></div>
+        <div class="reading-heading"><h3>当时的完整解读</h3><span>解读内容样稿 · 全部六节</span></div>
+        {{fullReading}}
+        <details class="evidence"><summary>卦爻辞依据 · 展开查看</summary><div class="evidence-content"><h4>本卦 · 风山渐</h4><p>{{mainJudgement}}</p><h4>动爻 · 九三</h4><p>{{movingOriginal}}</p><p class="explanation">{{movingExplanation}}</p><h4>变卦 · 风地观</h4><p>{{changedJudgement}}</p></div></details>
+        <details class="cast-meta"><summary>起卦信息 · 展开查看</summary><dl><dt>方式</dt><dd>三数起卦</dd><dt>时间</dt><dd>{{time}}</dd><dt>三数</dt><dd>{{numbers}}</dd></dl></details>
+        <div class="note-placeholder"><h3>个人感言</h3><p>还没有写下感言。以后有新的体会，可以回来补充。</p></div>
+        <p class="fine-print">以上为合成卦例的设计示例，原问题、时间与三数不属于真实用户。六节正文已重新编写，用于展示内容方向；正式收藏时保存用户当次获得的完整解读。</p>
+      </article>
+    </div>
+  </section>
+  <footer class="preview-footer"><p>本轮调整了收藏与下载的内容结构、三版分享文案和预览；尚未接入正式功能。</p><a href="index-round2.html">查看上一轮设计稿</a></footer>
+</main>
+<script>
+const panels = { sharing: document.getElementById('sharing-panel'), collection: document.getElementById('collection-panel') }
+for (const button of document.querySelectorAll('[data-mode]')) {
+  button.addEventListener('click', () => {
+    for (const other of document.querySelectorAll('[data-mode]')) other.setAttribute('aria-pressed', String(other === button))
+    for (const [key, panel] of Object.entries(panels)) panel.hidden = key !== button.dataset.mode
+  })
+}
+</script>
+</body>
+</html>

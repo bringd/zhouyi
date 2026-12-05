@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="zh-CN" data-appearance="qinglan">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>易象阁 · 山海长卷（样稿）</title>
+    <link rel="stylesheet" href="./tokens.css" />
+    <link rel="stylesheet" href="./base.css" />
+    <link rel="stylesheet" href="./qinglan.css" />
+    <link rel="stylesheet" href="./zhusha.css" />
+    <link rel="stylesheet" href="./yehang.css" />
+  </head>
+  <body data-page="home">
+    <div class="paper-edge"></div>
+
+    <!-- ================= 顶栏 ================= -->
+    <header class="topbar">
+      <div class="sheet topbar__inner">
+        <a class="brand" href="#" aria-label="易象阁首页">
+          <span class="brand__seal" aria-hidden="true">易象</span>
+          <span>
+            易象阁
+            <span class="brand__sub">YI XIANG GE</span>
+          </span>
+        </a>
+
+        <nav class="nav" aria-label="主导航">
+          <a class="nav__link" href="#" aria-current="page">今日卦境</a>
+          <a class="nav__link" href="#">六十四卦图鉴</a>
+          <a class="nav__link" href="#">三数起卦</a>
+          <a class="nav__link" href="#">社区卦册</a>
+          <a class="nav__link" href="#">我的卦册</a>
+        </nav>
+
+        <div class="topbar__right">
+          <div class="skins" role="group" aria-label="外观">
+            <button class="skins__btn" type="button" data-skin="qinglan" aria-pressed="true">青岚</button>
+            <button class="skins__btn" type="button" data-skin="zhusha" aria-pressed="false">朱砂</button>
+            <button class="skins__btn" type="button" data-skin="yehang" aria-pressed="false">夜航</button>
+          </div>
+          <button class="icon-btn" type="button" aria-label="偏好设置" data-demo="偏好设置">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.98 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.94a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 8.96 4.6 1.7 1.7 0 0 0 10 3.04V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.26.62.87 1.03 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1.03z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 移动端：顶栏下的横卷导航 -->
+    <nav class="mobile-nav" aria-label="移动端导航">
+      <a href="#" aria-current="page">今日卦境</a>
+      <a href="#">图鉴</a>
+      <a href="#">起卦</a>
+      <a href="#">社区</a>
+      <a href="#">我的</a>
+    </nav>
+
+    <main id="main">
+      <!-- ========================================================
+           页面一：首页
+           ======================================================== -->
+      <section class="page-body page-body--home" aria-labelledby="home-title">
+        <div class="sheet">
+          <div class="hero">
+            <div class="hero__copy">
+              <p class="eyebrow">山海长卷 · 卷一</p>
+              <h1 class="title-xl" id="home-title">
+                慢下来，<br />
+                读懂此刻的<em>自己</em>。
+              </h1>
+              <p class="lede">
+                借一卦之象，留一刻清明。让《周易》的智慧，成为日常里温和而坚定的陪伴。
+              </p>
+              <div class="cta-row">
+                <a class="btn btn--primary" href="#" data-goto="cast">
+                  静心起一卦
+                  <span aria-hidden="true">↗</span>
+                </a>
+                <a class="btn btn--ghost" href="#daily">
+                  遇见今日卦境
+                  <span aria-hidden="true">↓</span>
+                </a>
+              </div>
+              <p class="mantra"><span>一事一问</span><span>一日一观</span><span>一念一新</span></p>
+            </div>
+
+            <div class="hero__figure">
+              <figure class="hero__art" aria-label="山海长卷插画：群山、落日与一条河流">
+              <div class="plate" aria-hidden="true">
+                <span class="plate__no">卷一</span>
+                <span>山静日长</span>
+                <span>万物有时</span>
+              </div>
+              <svg viewBox="0 0 480 552" role="img" aria-label="群山连绵，落日悬于山脊，一条河自谷中流出">
+                <defs>
+                  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="var(--illust-water)" />
+                    <stop offset="100%" stop-color="var(--paper-2)" />
+                  </linearGradient>
+                  <linearGradient id="river" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="var(--illust-water)" stop-opacity="0.15" />
+                    <stop offset="100%" stop-color="var(--paper-2)" stop-opacity="0.95" />
+                  </linearGradient>
+                </defs>
+
+                <rect width="480" height="552" fill="url(#sky)" />
+                <circle cx="352" cy="150" r="46" fill="var(--illust-sun)" opacity="0.85" />
+
+                <!-- 远山 -->
+                <path d="M-10 300 L96 190 L158 262 L214 206 L292 300 L352 246 L420 302 L490 254 L490 400 L-10 400Z" fill="var(--illust-far)" opacity="0.72" />
+                <!-- 中山 -->
+                <path d="M-10 360 L70 276 L142 344 L206 268 L268 340 L330 292 L404 356 L468 312 L490 356 L490 470 L-10 470Z" fill="var(--illust-mid)" opacity="0.85" />
+                <!-- 近山 -->
+                <path d="M-10 430 L88 356 L166 424 L238 372 L310 432 L382 388 L452 436 L490 412 L490 552 L-10 552Z" fill="var(--illust-near)" />
+
+                <!-- 河流 -->
+                <path d="M232 420 C244 452 208 470 226 500 C238 520 214 532 224 552 L286 552 C272 528 296 512 282 492 C270 474 300 452 288 420Z" fill="url(#river)" />
+
+                <!-- 飞鸟 -->
+                <g stroke="var(--illust-near)" stroke-width="1.6" fill="none" opacity="0.5" stroke-linecap="round">
+                  <path d="M300 118 q7 -7 14 0 q7 -7 14 0" />
+                  <path d="M336 138 q5 -5 10 0 q5 -5 10 0" />
+                </g>
+              </svg>
+              </figure>
+              <p class="art-caption">山水之间，照见自己。</p>
+            </div>          </div>
+
+          <!-- 今日卦境 -->
+          <section class="section" id="daily" aria-labelledby="daily-title">
+            <div class="section-head">
+              <div>
+                <p class="section-label">Daily Reading</p>
+                <h2 class="section-title" id="daily-title">
+                  今日卦境
+                  <small>今日的答案，藏在变化里。</small>
+                </h2>
+              </div>
+              <p class="section-date">2026年12月01日 星期二 · Asia/Shanghai</p>
+            </div>
+
+            <div class="daily">
+              <article class="hex-card" data-hexagram data-binary="101111" data-moving="2" aria-label="今日卦：火天大有">
+                <div>
+                  <p class="hex-no">第 14 卦</p>
+                  <h3 class="hex-name">火天大有</h3>
+                  <div class="hex-tags">
+                    <span>上离 · 火</span>
+                    <span>下乾 · 天</span>
+                    <span>丰盛</span>
+                  </div>
+                </div>
+                <div data-yao aria-hidden="true"></div>
+              </article>
+
+              <div class="daily__text">
+                <p>
+                  火在天上，光明普照，象征丰盛与富足。大有卦上离下乾，离为火为文明，乾为天为刚健，
+                  寓意以文明之光照耀四方，以刚健之德承载万物。此卦昭示着事业与人生的鼎盛时期，
+                  万事亨通，机遇与资源皆汇聚于前。
+                </p>
+                <p>
+                  在事业层面，大有卦提醒人们要善用资源，合理规划，以光明磊落的态度面对成就，
+                  切忌骄奢淫逸。在人生丰盈之时，更需保持谦逊与清醒，注重精神层面的修养与提升。
+                </p>
+                <div class="daily__meta">
+                  <span>动爻 · 第 2 爻</span>
+                  <span>变卦 · 离为火</span>
+                  <a class="link-arrow" href="#" data-goto="result">展开今日卦境</a>
+                </div>
+              </div>
+
+              <aside class="aside-card" aria-labelledby="aside-title">
+                <h3 id="aside-title">从一卦，走向更辽阔的自己。</h3>
+                <ul class="aside-list">
+                  <li><a href="#">六十四卦图鉴</a></li>
+                  <li><a href="#" data-goto="cast">把领悟，写进卦册</a></li>
+                </ul>
+                <p class="section-label" style="margin-top: var(--sp-5)">翻开易经的一页</p>
+                <div class="chips">
+                  <button class="chip" type="button">万物之始</button>
+                  <button class="chip" type="button">进退有时</button>
+                  <button class="chip" type="button">修身处世</button>
+                </div>
+                <div class="scroll-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr))">
+                  <a class="mini-card" href="#" data-hexagram data-binary="111111">
+                    <div data-yao aria-hidden="true"></div>
+                    <div>
+                      <div class="mini-card__name">乾为天</div>
+                      <div class="mini-card__tag">刚健</div>
+                    </div>
+                  </a>
+                  <a class="mini-card" href="#" data-hexagram data-binary="000000">
+                    <div data-yao aria-hidden="true"></div>
+                    <div>
+                      <div class="mini-card__name">坤为地</div>
+                      <div class="mini-card__tag">柔顺</div>
+                    </div>
+                  </a>
+                </div>
+              </aside>
+            </div>
+          </section>
+
+          <!-- 六十四卦入口 -->
+          <section class="section" aria-labelledby="codex-title">
+            <div class="section-head">
+              <div>
+                <p class="section-label">The 64 Hexagrams</p>
+                <h2 class="section-title" id="codex-title">
+                  六十四卦
+                  <small>按状态、情境与关系，找到此刻的那一卦。</small>
+                </h2>
+              </div>
+              <a class="link-arrow" href="#">进入图鉴</a>
+            </div>
+
+            <div class="chips" role="group" aria-label="按主题筛选">
+              <button class="chip" type="button" aria-pressed="true">全部</button>
+              <button class="chip" type="button" aria-pressed="false">万物之始</button>
+              <button class="chip" type="button" aria-pressed="false">进退有时</button>
+              <button class="chip" type="button" aria-pressed="false">修身处世</button>
+            </div>
+
+            <div class="scroll-grid">
+              <a class="mini-card" href="#" data-hexagram data-binary="011000">
+                <div data-yao aria-hidden="true"></div>
+                <div>
+                  <div class="mini-card__name">地风升</div>
+                  <div class="mini-card__tag">积小渐高</div>
+                </div>
+              </a>
+              <a class="mini-card" href="#" data-hexagram data-binary="011010">
+                <div data-yao aria-hidden="true"></div>
+                <div>
+                  <div class="mini-card__name">水风井</div>
+                  <div class="mini-card__tag">养而不穷</div>
+                </div>
+              </a>
+              <a class="mini-card" href="#" data-hexagram data-binary="100010">
+                <div data-yao aria-hidden="true"></div>
+                <div>
+                  <div class="mini-card__name">水雷屯</div>
+                  <div class="mini-card__tag">万事开头难</div>
+                </div>
+              </a>
+              <a class="mini-card" href="#" data-hexagram data-binary="010001">
+                <div data-yao aria-hidden="true"></div>
+                <div>
+                  <div class="mini-card__name">山水蒙</div>
+                  <div class="mini-card__tag">启蒙求教</div>
+                </div>
+              </a>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- ========================================================
+           页面二：起卦
+           ======================================================== -->
+      <section class="page-body page-body--cast" aria-labelledby="cast-title">
+        <div class="sheet">
+          <div class="result-head">
+            <div>
+              <p class="eyebrow">三数起卦 · 卷一</p>
+              <h1 class="result-title" id="cast-title">以三个数，问一件事。</h1>
+              <p class="result-question">数由心生，卦由数起。写下此刻最先浮现的三个数，以及你想问的那件事。</p>
+            </div>
+            <p class="result-time">起卦不计次数<br />每一卦都会留存</p>
+          </div>
+
+          <div class="cast">
+            <form class="cast__panel" id="cast-form" novalidate>
+              <div class="field">
+                <div class="field__label">
+                  <strong>三个数</strong>
+                  <span>1 – 999，随手写下即可</span>
+                </div>
+                <div class="numbers">
+                  <label class="num-field">
+                    <input type="number" min="1" max="999" inputmode="numeric" name="a" placeholder="000" aria-label="第一个数，对应下卦" />
+                    <small>下卦 · 内</small>
+                  </label>
+                  <label class="num-field">
+                    <input type="number" min="1" max="999" inputmode="numeric" name="b" placeholder="000" aria-label="第二个数，对应上卦" />
+                    <small>上卦 · 外</small>
+                  </label>
+                  <label class="num-field">
+                    <input type="number" min="1" max="999" inputmode="numeric" name="c" placeholder="000" aria-label="第三个数，对应动爻" />
+                    <small>动爻 · 变</small>
+                  </label>
+                </div>
+              </div>
+
+              <div class="field">
+                <div class="field__label">
+                  <strong>想问的事</strong>
+                  <span>不必修饰，一句话就够</span>
+                </div>
+                <textarea
+                  class="question"
+                  name="question"
+                  maxlength="200"
+                  placeholder="例如：这段感情，还要不要继续？"
+                  aria-label="你想问的事"
+                ></textarea>
+                <div class="example-row">
+                  <button class="example" type="button" data-example="这段感情，还要不要继续？">感情</button>
+                  <button class="example" type="button" data-example="现在换工作，是合适的时机吗？">事业</button>
+                  <button class="example" type="button" data-example="这件事，我该进还是该退？">进退</button>
+                </div>
+              </div>
+
+              <div class="form-foot">
+                <p class="form-error" id="cast-error" role="alert" aria-live="polite"></p>
+                <button class="btn btn--primary" type="submit">静心起卦 <span aria-hidden="true">↗</span></button>
+              </div>
+              <p class="form-hint" style="margin-top: var(--sp-4)">
+                样稿演示：不会真的起卦，也不会联网。
+              </p>
+            </form>
+
+            <aside>
+              <p class="section-label">How it works</p>
+              <h2 class="sr-only">起卦三步</h2>
+              <ol class="steps">
+                <li class="step">
+                  <span class="step__no">01</span>
+                  <div>
+                    <h3>先静一静</h3>
+                    <p>把问题缩到一件具体的事上。越具体，卦象越有落点。</p>
+                  </div>
+                </li>
+                <li class="step">
+                  <span class="step__no">02</span>
+                  <div>
+                    <h3>写下三个数</h3>
+                    <p>第一数定下卦，第二数定上卦，第三数定动爻。</p>
+                  </div>
+                </li>
+                <li class="step">
+                  <span class="step__no">03</span>
+                  <div>
+                    <h3>读「此刻」</h3>
+                    <p>卦不是结论，是把处境摊开，让你看见可以落脚的那一步。</p>
+                  </div>
+                </li>
+              </ol>
+
+              <blockquote class="quote-card">
+                「穷则变，变则通，通则久。」
+                <cite>——《周易 · 系辞下》</cite>
+              </blockquote>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================
+           页面三：结果
+           ======================================================== -->
+      <section class="page-body page-body--result" aria-labelledby="result-title">
+        <div class="sheet">
+          <div class="result-head">
+            <div>
+              <p class="eyebrow">三数起卦 · 卦象</p>
+              <h1 class="result-title" id="result-title">地风升，之六五</h1>
+              <p class="result-question">你所问 · <b>这段感情，还要不要继续？</b></p>
+            </div>
+            <p class="result-time">2026-12-01 21:14<br />Asia/Shanghai · #0046</p>
+          </div>
+
+          <div class="spread">
+            <article class="leaf" data-hexagram data-binary="011000" data-moving="5" aria-label="本卦：地风升">
+              <p class="leaf__kicker">本卦 · 此刻</p>
+              <div class="leaf__body">
+                <div data-yao aria-hidden="true"></div>
+                <div>
+                  <h2 class="leaf__name">地风升</h2>
+                  <p class="leaf__meta">第 46 卦 · 上坤下巽 · 积小渐高</p>
+                  <p class="leaf__note">如地中生木，柔顺顺势，积小渐高。</p>
+                </div>
+              </div>
+              <span class="moving-badge">六五动 · 贞吉，升阶</span>
+            </article>
+
+            <article class="leaf" data-hexagram data-binary="011010" aria-label="变卦：水风井">
+              <p class="leaf__kicker">变卦 · 转向</p>
+              <div class="leaf__body">
+                <div data-yao aria-hidden="true"></div>
+                <div>
+                  <h2 class="leaf__name">水风井</h2>
+                  <p class="leaf__meta">第 48 卦 · 上坎下巽 · 养而不穷</p>
+                  <p class="leaf__note">井养而不穷，绳短不可汲深。</p>
+                </div>
+              </div>
+              <span class="moving-badge">由升入井 · 先修其器</span>
+            </article>
+          </div>
+
+          <section class="reading" aria-labelledby="reading-title">
+            <div class="reading__head">
+              <h2 class="reading__title" id="reading-title">此刻的解读</h2>
+              <span class="badge badge--live" id="reading-badge">推演中 · 正在衡定动爻</span>
+            </div>
+
+            <div class="thinking" id="thinking" role="status" aria-live="polite">
+              <span class="thinking__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <p>
+                正在循着卦象，整理此刻的启示…
+                <small>先看动爻落在何处，再定本卦的分寸</small>
+              </p>
+            </div>
+
+            <div class="reading__grid" id="reading-grid" hidden>
+              <section class="section-read">
+                <h3 class="section-read__title"><i>01</i>卦象概要</h4>
+                <p>地风升，上坤下巽，木生于地中，一日一寸地长。它说的不是骤然的转机，而是「顺势、渐积、向上」这三个字。</p>
+              </section>
+              <section class="section-read">
+                <h3 class="section-read__title"><i>02</i>当前状态</h4>
+                <p>你问的是一段关系要不要继续。升卦落在六五，是「升阶」的位置——关系并非停滞，而是到了一个需要抬头看路的台阶上。</p>
+              </section>
+              <section class="section-read">
+                <h3 class="section-read__title"><i>03</i>变化原因</h4>
+                <p>六五之动，由升入井。井卦讲「养而不穷」，也讲「绳短不可汲深」：真正让它变的是取水的方式，而不是水本身。</p>
+              </section>
+              <section class="section-read">
+                <h3 class="section-read__title"><i>04</i>后续趋势</h4>
+                <p>接下来一段时间，关系不会立刻给出答案，而会反复回到「怎么沟通」这件事上。每一次对话，都是在把绳子放长一点。</p>
+              </section>
+              <section class="section-read">
+                <h3 class="section-read__title"><i>05</i>行动建议</h4>
+                <p>未来三个月，只改一处：把「你为什么不懂我」换成「我需要你做什么」。一次只谈一件具体的事，谈完就停。</p>
+              </section>
+              <section class="section-read">
+                <h3 class="section-read__title"><i>06</i>风险提醒</h4>
+                <p>「贞吉」的前提是守正：如果为了维持关系而不断让渡底线，升阶就会变成悬空。必要时，允许自己停在原地。</p>
+              </section>
+            </div>
+
+            <div class="actions">
+              <button class="btn btn--primary" type="button" data-demo="收藏这一卦">收藏这一卦</button>
+              <button class="btn btn--ghost" type="button" data-demo="备份到卦册">备份到卦册</button>
+              <button class="btn btn--ghost" type="button" data-demo="下载长图">下载长图</button>
+              <button class="btn btn--ghost" type="button" data-demo="发布到社区">发布到社区</button>
+              <p class="actions__note">样稿演示：按钮只提示，不发请求。</p>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="sheet footer__inner">
+        <p style="margin: 0">© 2026 易象阁 · 周易文化研究</p>
+        <nav aria-label="页脚">
+          <a href="#">易学书院</a>
+          <a href="#">我的卦册</a>
+          <a href="#">偏好设置</a>
+        </nav>
+      </div>
+    </footer>
+
+    <!-- 样稿专用：页面切换 -->
+    <div class="mockbar" role="group" aria-label="样稿页面切换">
+      <span class="mockbar__label">样稿</span>
+      <button type="button" data-page-tab="home" aria-pressed="true">首页</button>
+      <button type="button" data-page-tab="cast" aria-pressed="false">起卦</button>
+      <button type="button" data-page-tab="result" aria-pressed="false">结果</button>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

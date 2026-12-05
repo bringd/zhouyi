@@ -1,0 +1,112 @@
+* { box-sizing: border-box }
+body { margin: 0; background: #e9e9df; color: #30453a; font: 15px/1.8 'Microsoft YaHei', sans-serif }
+main { max-width: 1440px; margin: auto; padding: 34px 28px 52px }
+.eyebrow { font-size: 12px; letter-spacing: 2px; color: #647263 }
+h1, h2, h3, h4 { font-family: SimSun, serif; font-weight: 400 }
+h1 { font-size: clamp(27px, 3vw, 38px); line-height: 1.5; margin: 13px 0 10px }
+h2 { font-size: 29px; line-height: 1.6; margin: 6px 0 0 }
+h3 { font-size: 23px; line-height: 1.5; margin: 0 }
+p { margin: 0; color: #647263 }
+a { color: inherit }
+button, .downloads a { min-height: 44px; font: inherit; cursor: pointer }
+.mode-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 29px 0 34px; max-width: 880px }
+.mode-switch button { display: flex; gap: 15px; align-items: center; padding: 18px 21px; text-align: left; background: #f1f2e9; border: 1px solid #b8c0ad; border-radius: 5px; color: inherit }
+.mode-switch button[aria-pressed=true] { background: #304c3f; color: #fffdf4; border-color: #304c3f }
+.mode-switch strong { display: block; font-weight: 500; font-size: 17px }
+.mode-switch small { display: block; font-size: 12px; opacity: .8; margin-top: 5px; line-height: 1.6 }
+.mode-icon { font: 25px/1.6 SimSun, serif; border: 1px solid currentColor; padding: 2px 9px }
+.panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 19px }
+.panel-heading > p { text-align: right; font-size: 13px }
+.content-note { padding: 14px 18px; background: #f8f8ef; border: 1px solid #b8c0ad; font-size: 13px; line-height: 1.9 }
+.content-note b { font-weight: 500; color: #a33a2e; margin-right: 12px }
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 27px }
+.share-variant header { display: flex; align-items: baseline; gap: 12px; min-height: 132px; padding: 24px 0 15px }
+.share-variant header > span { font: 27px/1.4 Georgia, serif; color: #a33a2e }
+.share-variant h3 { font-size: 22px; margin: 0 0 7px }
+.share-variant header p { font-size: 13px; line-height: 1.8 }
+.artwork { display: block; box-shadow: 0 9px 28px #243e2b18 }
+img { display: block; max-width: 100%; width: 100%; height: auto }
+.downloads { display: flex; gap: 10px; margin-top: 17px; flex-wrap: wrap }
+.downloads a { display: inline-flex; align-items: center; border: 1px solid #304c3f; padding: 8px 18px; background: #304c3f; color: #fffdf4; text-decoration: none; border-radius: 3px; font-size: 14px }
+.content-recipe { margin-top: 37px; padding: 25px 28px; border: 1px solid #b8c0ad; background: #f3f4eb }
+.content-recipe h3 { font-size: 22px; margin-bottom: 17px }
+.recipe-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px }
+.recipe-grid p { font-size: 13px }
+.recipe-grid b { display: block; color: #30453a; font-weight: 500; margin-bottom: 5px }
+.fine-print { font-size: 12px; line-height: 1.9; margin-top: 18px; overflow-wrap: anywhere }
+.collection-layout { display: grid; grid-template-columns: minmax(240px, 330px) minmax(0, 1fr); gap: 35px; align-items: start }
+.aside-heading { font-size: 17px; margin: 0 0 12px }
+.record-cover { display: block; background: #f8f4e9; border: 1px solid #bac1ad; padding: 23px; text-decoration: none; box-shadow: 0 8px 23px #243e2b0c }
+.cover-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 11px; color: #647263 }
+.cover-mark { margin: 20px 0 12px; font: 82px/1.2 SimSun, serif; color: #627c5b }
+.record-cover h3 { font-size: 24px; line-height: 1.65; margin-bottom: 15px }
+.record-badge { font-size: 12px; padding: 5px 9px; background: #e4e9d6; border: 1px solid #c0caaf; width: fit-content; margin-bottom: 16px }
+.record-cover p { font-size: 13px; line-height: 1.95 }
+.cover-open { display: flex; justify-content: space-between; font-size: 13px; border-top: 1px solid #c9cdba; margin-top: 23px; padding-top: 17px }
+.record-detail { background: #fcfaf3; padding: 28px 36px 33px; border: 1px solid #c2c7b5; scroll-margin-top: 24px }
+.record-topline { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; font-size: 11px; color: #647263; letter-spacing: 1px; border-bottom: 1px solid #d3d5c6; padding-bottom: 13px }
+.record-detail h2 { font-size: 31px; line-height: 1.6; margin: 22px 0 20px }
+.original-question { padding: 0 0 20px; border-bottom: 1px solid #d3d5c6 }
+.original-question span, .recap > span { font-size: 12px; color: #647263 }
+.original-question p { color: #30453a; font-size: 17px; margin-top: 5px }
+.record-pair { max-width: 620px; margin: 23px auto }
+.record-pair svg { width: 100%; height: auto; display: block }
+.recap { padding: 22px; background: #edf0df; border-left: 3px solid #768c68 }
+.recap p { font-size: 15px; line-height: 2; color: #30453a; margin: 9px 0 15px }
+.recap p:last-child { margin-bottom: 0 }
+.reading-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 12px; justify-content: space-between; margin-top: 34px; border-bottom: 1px solid #d3d5c6; padding-bottom: 15px }
+.reading-heading span { font-size: 11px; color: #647263 }
+.reading-section { display: grid; grid-template-columns: 26px minmax(0,1fr); gap: 12px; padding: 21px 0; border-bottom: 1px solid #e1e1d5 }
+.section-no { font: 16px/1.8 Georgia, serif; color: #a33a2e }
+.reading-section h3 { font-size: 21px; margin: 0 0 9px }
+.reading-section p { font-size: 15px; line-height: 2.1; color: #425444 }
+details { margin-top: 18px; border: 1px solid #d1d5c4; background: #f8f7ef }
+summary { padding: 12px 15px; cursor: pointer; font-size: 13px; min-height: 44px }
+.evidence-content { padding: 0 18px 18px }
+.evidence-content h4 { margin: 17px 0 5px; font-size: 18px }
+.evidence-content p { font: 15px/2 SimSun, serif; color: #30453a }
+.evidence-content .explanation { font: 13px/2 'Microsoft YaHei', sans-serif; margin-top: 9px; color: #647263 }
+dl { display: grid; grid-template-columns: 55px 1fr; gap: 5px 10px; padding: 0 18px 16px; font-size: 13px; margin: 0 }
+dt { color: #647263 } dd { margin: 0; overflow-wrap: anywhere }
+.note-placeholder { border-top: 1px solid #d3d5c6; margin-top: 27px; padding-top: 22px }
+.note-placeholder h3 { font-size: 21px; margin-bottom: 7px }
+.note-placeholder p { font-size: 13px }
+.preview-footer { margin-top: 39px; border-top: 1px solid #b8c0ad; padding-top: 19px; font-size: 12px; display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between }
+[hidden] { display: none !important }
+:focus-visible { outline: 3px solid #a33a2e; outline-offset: 4px }
+@media (max-width: 1000px) {
+  .cards { gap: 18px }
+  .share-variant header { min-height: 155px }
+  .share-variant h3 { font-size: 20px }
+  .collection-layout { grid-template-columns: minmax(220px, 270px) minmax(0, 1fr); gap: 22px }
+  .record-detail { padding: 24px }
+}
+@media (max-width: 760px) {
+  main { padding: 26px 18px 40px }
+  h2 { font-size: 25px }
+  .intro { font-size: 14px }
+  .mode-switch { gap: 9px; margin: 25px 0 }
+  .mode-switch button { padding: 14px 12px; gap: 8px; align-items: flex-start }
+  .mode-switch strong { font-size: 14px }
+  .mode-icon { font-size: 19px; padding: 1px 6px }
+  .mode-switch small { font-size: 11px }
+  .panel-heading { align-items: start; flex-direction: column; gap: 10px }
+  .panel-heading > p { text-align: left; font-size: 12px }
+  .cards { grid-template-columns: minmax(0, 1fr); max-width: 500px; margin: auto; gap: 12px }
+  .share-variant header { min-height: auto; padding: 26px 0 16px }
+  .share-variant h3 { font-size: 23px }
+  .content-recipe { padding: 21px }
+  .recipe-grid { grid-template-columns: 1fr; gap: 16px }
+  .collection-layout { grid-template-columns: minmax(0, 1fr); max-width: 620px; margin: auto; gap: 28px }
+  .record-detail { padding: 23px 19px }
+  .record-detail h2 { font-size: 27px }
+  .record-pair { margin: 23px -3px }
+  .reading-section { grid-template-columns: 22px minmax(0, 1fr); gap: 9px }
+}
+@media (max-width: 360px) {
+  .mode-icon { display: none }
+  .mode-switch strong { font-size: 13px }
+  .record-detail { padding: 20px 15px }
+  .recap { padding: 16px }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } }

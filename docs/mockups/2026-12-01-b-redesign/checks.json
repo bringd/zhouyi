@@ -1,0 +1,68 @@
+{
+  "errors": [],
+  "console": [],
+  "layouts": [],
+  "skins": [
+    {
+      "skin": "qinglan",
+      "paper": "#f5f4ec",
+      "accent": "#355e4b",
+      "bg": "rgb(245, 244, 236)",
+      "color": "rgb(38, 62, 52)",
+      "pressed": "qinglan"
+    },
+    {
+      "skin": "zhusha",
+      "paper": "#f3ecdd",
+      "accent": "#a33a2e",
+      "bg": "rgb(243, 236, 221)",
+      "color": "rgb(56, 44, 37)",
+      "pressed": "zhusha"
+    },
+    {
+      "skin": "yehang",
+      "paper": "#101f23",
+      "accent": "#d9c690",
+      "bg": "rgb(16, 31, 35)",
+      "color": "rgb(236, 235, 220)",
+      "pressed": "yehang"
+    }
+  ],
+  "interaction": {
+    "empty": "三个数都要填，且在 1 – 999 之间。",
+    "filled": {
+      "page": "result",
+      "thinking": true,
+      "readingHidden": true
+    },
+    "afterWait": {
+      "thinking": false,
+      "readingHidden": false,
+      "sections": 6,
+      "badge": "已生成 · 六段"
+    }
+  },
+  "a11y": [
+    {
+      "page": "home",
+      "issues": [],
+      "bodyRatio": 17.48,
+      "mutedRatio": 7.75,
+      "accentRatio": 7.75
+    },
+    {
+      "page": "cast",
+      "issues": [],
+      "bodyRatio": 17.48,
+      "mutedRatio": 7.75,
+      "accentRatio": 7.75
+    },
+    {
+      "page": "result",
+      "issues": [],
+      "bodyRatio": 17.48,
+      "mutedRatio": null,
+      "accentRatio": 7.75
+    }
+  ]
+}

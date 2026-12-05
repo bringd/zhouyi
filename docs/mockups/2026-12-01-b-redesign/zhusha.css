@@ -1,0 +1,109 @@
+/* ==========================================================================
+   朱砂档案 —— 「册页装帧」
+   品牌主张：朱砂、书册、秩序。
+   同一套长卷结构，但把纸换成册页：朱线界格、方角、钤印，像一册装帧整齐的手稿。
+   ========================================================================== */
+
+/* 直角：册页不做圆角 */
+[data-appearance='zhusha'] .hex-card,
+[data-appearance='zhusha'] .mini-card,
+[data-appearance='zhusha'] .leaf,
+[data-appearance='zhusha'] .cast__panel,
+[data-appearance='zhusha'] .aside-card,
+[data-appearance='zhusha'] .thinking {
+  border-radius: 0;
+}
+
+/* 界格：卡片外再套一圈细朱线，形成「双框」 */
+[data-appearance='zhusha'] .hex-card,
+[data-appearance='zhusha'] .leaf {
+  position: relative;
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+[data-appearance='zhusha'] .leaf::after,
+[data-appearance='zhusha'] .hex-card::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  pointer-events: none;
+}
+
+/* 卷边线条换成朱砂实线 */
+[data-appearance='zhusha'] .leaf::before {
+  height: 1px;
+  background: color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+/* 题签：更方、更厚，像书脊上的签条 */
+[data-appearance='zhusha'] .plate {
+  border-radius: 0;
+  padding: 18px 10px;
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--ink) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--plate-gold) 60%, transparent);
+}
+
+/* 拱顶插画：册页不收拱，改直角，露出装订感 */
+[data-appearance='zhusha'] .hero__art {
+  border-radius: 0;
+  border-width: 1px;
+  box-shadow: 6px 6px 0 color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+/* 印章：更方、朱底白字，是这套外观的语义核心 */
+[data-appearance='zhusha'] .brand__seal {
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--paper-2) 40%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+/* 按钮：方角、粗边框，落款感 */
+[data-appearance='zhusha'] .btn {
+  border-radius: 0;
+}
+
+[data-appearance='zhusha'] .btn--primary {
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--ink) 16%, transparent);
+}
+
+[data-appearance='zhusha'] .btn--ghost {
+  border-color: color-mix(in srgb, var(--ink) 45%, transparent);
+}
+
+/* 分节标题下加一道朱线，像手稿的栏线 */
+[data-appearance='zhusha'] .section-title {
+  padding-bottom: 10px;
+  border-bottom: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+/* 六爻线：更粗，方端头，像刻版 */
+[data-appearance='zhusha'] .yao {
+  height: 8px;
+  border-radius: 0;
+}
+
+[data-appearance='zhusha'] .yao--moving::after {
+  border-radius: 0;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+/* 起卦面板：册页封面，四周实线 */
+[data-appearance='zhusha'] .cast__panel {
+  border: 2px solid color-mix(in srgb, var(--ink) 28%, transparent);
+  box-shadow: 8px 8px 0 color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+/* 数字输入：算子像印章盒子 */
+[data-appearance='zhusha'] .num-field input {
+  border-radius: 0;
+  border-width: 1.5px;
+}
+
+/* 引文：手稿里的摘录，左朱线 */
+[data-appearance='zhusha'] .quote-card {
+  border-left: 2px solid var(--accent);
+  padding-left: var(--sp-5);
+  border-top: 0;
+  border-bottom: 0;
+}
