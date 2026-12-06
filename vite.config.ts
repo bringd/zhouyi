@@ -63,6 +63,8 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./tests/setup.ts'],
-    exclude: ['tests/worker/**', '**/node_modules/**', '**/dist/**'],
+    // `tmp/` is gitignored scratch (workbuddy snapshots etc.) — never collect
+    // the third-party *.test.js files that happen to live inside it.
+    exclude: ['tests/worker/**', '**/node_modules/**', '**/dist/**', 'tmp/**'],
   },
 })
