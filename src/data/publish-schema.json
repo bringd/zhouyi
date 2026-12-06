@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "note": "Single source of truth for the POST /api/feed payload whitelist. The frontend imports this file; the Worker imports the synced copy at worker/src/data/publish-schema.json (node scripts/sync-publish-schema.mjs). Any key outside this list is rejected with 400 unknown_field.",
+  "fields": [
+    { "name": "mainHexagramId", "type": "int", "required": true, "min": 1, "max": 64 },
+    { "name": "changedHexagramId", "type": "int", "required": true, "min": 1, "max": 64 },
+    { "name": "movingLine", "type": "int", "required": true, "min": 1, "max": 6 },
+    { "name": "question", "type": "string", "required": false, "max": 500 },
+    { "name": "summary", "type": "string", "required": false, "max": 1000, "legacyAlias": "aiSummary" },
+    { "name": "note", "type": "string", "required": false, "max": 500 },
+    { "name": "nickname", "type": "string", "required": false, "max": 20 }
+  ]
+}

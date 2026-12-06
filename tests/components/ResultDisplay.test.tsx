@@ -406,20 +406,50 @@ describe("ResultDisplay", () => {
     expect(await screen.findByText('已下载卦象卡')).toBeInTheDocument()
   })
 
-  it('publishes the current question and summary and links to the community', async () => {
+  it('asks for confirmation before publishing and sends nothing until confirmed', async () => {
     saveRecord(cachedRecord)
     mockedPublish.mockResolvedValue({ id: 'post-test', createdAt: '2026-10-22T00:00:00Z' })
     render(<MemoryRouter><ResultDisplay recordId={baseRecord.id} /></MemoryRouter>)
     fireEvent.click(screen.getByRole('button', { name: '发布到社区' }))
+
+    // The dialog is the gate: no request yet, and cancelling stays at zero.
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
+    expect(mockedPublish).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: '取消' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(mockedPublish).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByRole('button', { name: '发布到社区' }))
+    fireEvent.click(screen.getByRole('checkbox', { name: /所问之事/ }))
+    fireEvent.click(screen.getByRole('checkbox', { name: /AI 解读摘要/ }))
+    fireEvent.click(screen.getByRole('button', { name: '确认发布' }))
+
     await waitFor(() => expect(mockedPublish).toHaveBeenCalledTimes(1))
     expect(mockedPublish).toHaveBeenCalledWith(expect.objectContaining({
       mainHexagramId: 1,
       changedHexagramId: 2,
       movingLine: 1,
       question: baseRecord.question,
-      aiSummary: cachedRecord.aiInterpretation,
+      summary: cachedRecord.aiInterpretation,
     }))
+    // The canonical whitelist key is `summary`; the legacy alias never ships.
+    expect(mockedPublish.mock.calls[0][0]).not.toHaveProperty('aiSummary')
     expect(await screen.findByRole('link', { name: '已发布 · 查看' })).toHaveAttribute('href', '/feed')
     expect(screen.queryByRole('button', { name: '发布到社区' })).not.toBeInTheDocument()
+  })
+
+  it('never sends a field the user left unticked', async () => {
+    saveRecord({ ...cachedRecord, userNote: '只写给自己看的备注' })
+    mockedPublish.mockResolvedValue({ id: 'post-test', createdAt: '2026-10-22T00:00:00Z' })
+    render(<MemoryRouter><ResultDisplay recordId={baseRecord.id} /></MemoryRouter>)
+    fireEvent.click(screen.getByRole('button', { name: '发布到社区' }))
+    fireEvent.click(screen.getByRole('checkbox', { name: /所问之事/ }))
+    fireEvent.click(screen.getByRole('button', { name: '确认发布' }))
+
+    await waitFor(() => expect(mockedPublish).toHaveBeenCalledTimes(1))
+    const payload = mockedPublish.mock.calls[0][0]
+    expect(payload.question).toBe(baseRecord.question)
+    expect(payload).not.toHaveProperty('note')
+    expect(payload).not.toHaveProperty('summary')
   })
 });

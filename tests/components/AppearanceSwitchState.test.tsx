@@ -151,6 +151,10 @@ describe('切换外观不打断业务状态', () => {
 
     renderWithProvider(<ResultDisplay recordId="switch-record-1" />)
     fireEvent.click(screen.getByRole('button', { name: /发布到社区/i }))
+    // 发布前必须先过确认层：只点按钮不会发请求。
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
+    expect(mockedPublish).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: '确认发布' }))
     await waitFor(() => expect(mockedPublish).toHaveBeenCalledTimes(1))
 
     switchTo(/夜航观象/)

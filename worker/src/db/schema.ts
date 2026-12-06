@@ -152,6 +152,13 @@ export const sharedPosts = sqliteTable('shared_posts', {
   /** Denormalized counter, kept in sync via the reply endpoints. */
   replyCount: integer('reply_count').notNull().default(0),
 
+  /**
+   * Soft-delete marker (migration 0003). NULL = visible. Set by
+   * `DELETE /api/feed/:id` for the author only; list/detail/replies
+   * filter on `deleted_at IS NULL`. Never dropped once set.
+   */
+  deletedAt: text('deleted_at'),
+
   createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
 }, (table) => ({
   createdIdx: index('shared_posts_created_idx').on(table.createdAt),

@@ -8,8 +8,13 @@ import { getHexagramById } from '@/lib/divination'
 import { getRecord, saveRecord } from '@/lib/storage'
 import { generateInterpretation, AIError } from '@/lib/ai'
 import { downloadCardPng, cardDataFromIds } from '@/lib/imageGen'
-import { publishPost } from '@/lib/feed'
+import { publishPost, type PublishInput } from '@/lib/feed'
 import { saveCloudRecord } from '@/lib/records'
+import { getNickname, isNicknameSet } from '@/lib/nickname'
+import {
+  PublishConfirm,
+  type PublishFieldView,
+} from '@/components/sections/PublishConfirm'
 import type { UserRecord, HexagramId } from '@/types'
 
 export interface ResultDisplayProps {
@@ -23,6 +28,7 @@ export function ResultDisplay({ recordId }: ResultDisplayProps) {
   const [toast, setToast] = useState<string | null>(null)
   const [downloadBusy, setDownloadBusy] = useState(false)
   const [publishBusy, setPublishBusy] = useState(false)
+  const [publishConfirmOpen, setPublishConfirmOpen] = useState(false)
   const [publishedId, setPublishedId] = useState<string | null>(null)
   const [savedCloudId, setSavedCloudId] = useState<string | null>(null)
   const [saveRecordBusy, setSaveRecordBusy] = useState(false)
@@ -62,6 +68,44 @@ export function ResultDisplay({ recordId }: ResultDisplayProps) {
   const aiSummarySource = record.aiInterpretation?.trim()
     ? record.aiInterpretation.trim().slice(0, 280)
     : undefined
+
+  /**
+   * Everything that *could* be published, one row per whitelist key.
+   * Optional rows with no content are omitted so the dialog stays honest
+   * about what exists.
+   */
+  const publishFields: PublishFieldView[] = [
+    {
+      name: 'mainHexagramId',
+      label: '本卦',
+      value: `${main.name}（第 ${main.id} 卦）`,
+      required: true,
+    },
+    {
+      name: 'changedHexagramId',
+      label: '变卦',
+      value: `${changed.name}（第 ${changed.id} 卦）`,
+      required: true,
+    },
+    {
+      name: 'movingLine',
+      label: '动爻',
+      value: `第 ${record.movingLine} 爻`,
+      required: true,
+    },
+    ...(record.question?.trim()
+      ? [{ name: 'question', label: '所问之事', value: record.question }]
+      : []),
+    ...(aiSummarySource
+      ? [{ name: 'summary', label: 'AI 解读摘要', value: aiSummarySource }]
+      : []),
+    ...(record.userNote?.trim()
+      ? [{ name: 'note', label: '我的备注', value: record.userNote }]
+      : []),
+    ...(isNicknameSet()
+      ? [{ name: 'nickname', label: '显示昵称', value: getNickname() }]
+      : []),
+  ]
 
   const showToast = (msg: string) => {
     setToast(msg)
@@ -177,21 +221,41 @@ export function ResultDisplay({ recordId }: ResultDisplayProps) {
     }
   }
 
-  const handleShare = async () => {
+  /** Opening the dialog is the whole point of this step — no request yet. */
+  const handleShare = () => {
     if (publishedId || publishBusy) return
+    setPublishConfirmOpen(true)
+  }
+
+  /** Publish only the keys the user ticked in the confirmation dialog. */
+  const handleConfirmPublish = async (selected: string[]) => {
+    if (publishedId || publishBusy) return
+    const input: PublishInput = {
+      mainHexagramId: main.id,
+      changedHexagramId: changed.id,
+      movingLine: record.movingLine,
+    }
+    if (selected.includes('question') && record.question) {
+      input.question = record.question
+    }
+    if (selected.includes('summary') && aiSummarySource) {
+      input.summary = aiSummarySource
+    }
+    if (selected.includes('note') && record.userNote) {
+      input.note = record.userNote
+    }
+    if (selected.includes('nickname') && isNicknameSet()) {
+      input.nickname = getNickname()
+    }
     setPublishBusy(true)
     try {
-      const res = await publishPost({
-        mainHexagramId: main.id,
-        changedHexagramId: changed.id,
-        movingLine: record.movingLine,
-        question: record.question,
-        aiSummary: aiSummarySource,
-      })
+      const res = await publishPost(input)
       setPublishedId(res.id)
+      setPublishConfirmOpen(false)
       showToast('已发布到社区卦册')
     } catch (err) {
       console.error('[ResultDisplay] publish failed:', err)
+      setPublishConfirmOpen(false)
       showToast(err instanceof Error ? err.message : '发布失败')
     } finally {
       setPublishBusy(false)
@@ -236,32 +300,41 @@ export function ResultDisplay({ recordId }: ResultDisplayProps) {
   const isError = aiStatus === 'error'
   const hasText = Boolean(aiText?.trim())
   return (
-    <ResultView
-      record={record}
-      main={main}
-      changed={changed}
-      movingLine={record.movingLine as 1 | 2 | 3 | 4 | 5 | 6}
-      timestampText={timestampText}
-      aiText={aiText}
-      aiStatus={aiStatus}
-      aiPhase={aiPhase}
-      aiError={aiError}
-      storageWarning={storageWarning}
-      hasCache={hasCache}
-      isLoading={isLoading}
-      isError={isError}
-      hasText={hasText}
-      toast={toast}
-      downloadBusy={downloadBusy}
-      publishBusy={publishBusy}
-      publishedId={publishedId}
-      savedCloudId={savedCloudId}
-      saveRecordBusy={saveRecordBusy}
-      aiSummarySource={aiSummarySource}
-      onInterpret={handleInterpret}
-      onDownload={handleDownload}
-      onShare={handleShare}
-      onSaveToRecords={handleSaveToRecords}
-    />
+    <>
+      <ResultView
+        record={record}
+        main={main}
+        changed={changed}
+        movingLine={record.movingLine as 1 | 2 | 3 | 4 | 5 | 6}
+        timestampText={timestampText}
+        aiText={aiText}
+        aiStatus={aiStatus}
+        aiPhase={aiPhase}
+        aiError={aiError}
+        storageWarning={storageWarning}
+        hasCache={hasCache}
+        isLoading={isLoading}
+        isError={isError}
+        hasText={hasText}
+        toast={toast}
+        downloadBusy={downloadBusy}
+        publishBusy={publishBusy}
+        publishedId={publishedId}
+        savedCloudId={savedCloudId}
+        saveRecordBusy={saveRecordBusy}
+        aiSummarySource={aiSummarySource}
+        onInterpret={handleInterpret}
+        onDownload={handleDownload}
+        onShare={handleShare}
+        onSaveToRecords={handleSaveToRecords}
+      />
+      <PublishConfirm
+        open={publishConfirmOpen}
+        fields={publishFields}
+        busy={publishBusy}
+        onCancel={() => setPublishConfirmOpen(false)}
+        onConfirm={handleConfirmPublish}
+      />
+    </>
   )
 }

@@ -34,6 +34,7 @@ void DEFAULT_MODEL_PROMPT
 
 // ---- Types (mirror server's responses) ----
 import type { HexagramId } from '@/types'
+import { PUBLISH_SCHEMA, normalizePublishPayload } from '@/lib/publishPayload'
 
 export interface SharedPost {
   id: string
@@ -96,26 +97,98 @@ export interface PublishInput {
   changedHexagramId: number
   movingLine: number
   question?: string
-  /** First ~280 chars of the AI reading — shown as a "what is this?" preview. */
+  /** First ~280 chars of the AI reading — canonical whitelist key. */
+  summary?: string
+  /**
+   * @deprecated Pre-1.0 clients sent `aiSummary`; the Worker still accepts it
+   * as a legacy alias and stores it in the same `ai_summary` column.
+   */
   aiSummary?: string
   /** Author's optional intro / context for the post. */
   note?: string
+  /** Display name stored on the author's user row (max 20 chars). */
+  nickname?: string
 }
 
-export async function publishPost(input: PublishInput): Promise<{ id: string; createdAt: string }> {
+/** Stable error identity for the feed client; the UI switches on `code`. */
+export class FeedError extends Error {
+  readonly code: string
+  readonly status: number
+  constructor(code: string, message: string, status = 0) {
+    super(message)
+    this.name = 'FeedError'
+    this.code = code
+    this.status = status
+  }
+}
+
+const PUBLISH_ERROR_MESSAGES: Record<string, string> = {
+  unknown_field: '发布内容里有无法识别的字段，已取消发布',
+  feed_write_disabled: '社区发布暂时关闭，请稍后再试',
+  unauthenticated: '请先登录后再操作',
+  not_author: '只能撤回自己发布的内容',
+  PostNotFound: '这条发布已不存在',
+}
+
+function messageFor(code: string, fallback: string): string {
+  return PUBLISH_ERROR_MESSAGES[code] ?? fallback
+}
+
+export interface PublishResult {
+  id: string
+  createdAt: string | number
+  post?: SharedPost
+}
+
+/**
+ * Publish a post. The payload is normalised against the shared whitelist
+ * (`src/data/publish-schema.json`) first, so the request body only ever
+ * carries canonical keys — anything else fails locally with `unknown_field`
+ * instead of reaching the Worker.
+ */
+export async function publishPost(input: PublishInput): Promise<PublishResult> {
+  const normalized = normalizePublishPayload(input, PUBLISH_SCHEMA)
+  if (!normalized.ok) {
+    throw new FeedError(
+      normalized.error,
+      messageFor(normalized.error, '发布内容不符合格式要求'),
+      0,
+    )
+  }
   const res = await fetch(`${getBaseUrl()}/api/feed`, {
     method: 'POST',
     credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(input),
+    body: JSON.stringify(normalized.payload),
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({}))
-    throw new Error(
-      `Failed to publish: ${res.status} ${(err as { message?: string }).message ?? res.statusText}`,
-    )
+    const err = (await res.json().catch(() => ({}))) as { error?: string }
+    const code = err.error ?? `http_${res.status}`
+    throw new FeedError(code, messageFor(code, `发布失败（${res.status}）`), res.status)
   }
-  return res.json() as Promise<{ id: string; createdAt: string }>
+  const body = (await res.json()) as
+    | { post: SharedPost }
+    | { id: string; createdAt: string }
+  if ('post' in body && body.post) {
+    return { id: body.post.id, createdAt: body.post.createdAt, post: body.post }
+  }
+  return body as { id: string; createdAt: string }
+}
+
+/**
+ * Withdraw (soft-delete) your own post. 204 on success; repeating it is
+ * idempotent. The post disappears from the list, the detail view and the
+ * reply target immediately.
+ */
+export async function withdrawPost(id: string): Promise<void> {
+  const res = await fetch(`${getBaseUrl()}/api/feed/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    credentials: 'include',
+  })
+  if (res.status === 204) return
+  const err = (await res.json().catch(() => ({}))) as { error?: string }
+  const code = err.error ?? `http_${res.status}`
+  throw new FeedError(code, messageFor(code, `撤回失败（${res.status}）`), res.status)
 }
 
 export async function addReply(postId: string, content: string): Promise<{ id: string; createdAt: string }> {

@@ -13,4 +13,11 @@
 export interface Env {
   DB: D1Database;
   FRONTEND_ORIGIN?: string;
+  /**
+   * Community write switch (方案 §1.1). `1` (or unset) = writes allowed;
+   * `0` / `false` / `off` = `POST /api/feed`, `POST /api/feed/:id/replies`
+   * and `DELETE /api/feed/:id` answer `503 feed_write_disabled`, reads
+   * are unaffected. Set as a Worker secret for production.
+   */
+  FEED_WRITE_ENABLED?: string;
 }

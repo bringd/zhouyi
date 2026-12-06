@@ -25,3 +25,18 @@ describe('migration 0002: sessions sms auth fields', () => {
     expect(indexNames).toContain('sessions_sms_phone_idx')
   })
 })
+
+describe('migration 0003: shared_posts soft delete', () => {
+  it('adds a nullable deleted_at column (never dropped, so rollback stays safe)', async () => {
+    await applyD1Migrations()
+
+    const columns = await runD1Query<{ name: string; type: string; notnull: number; dflt_value: string | null }>(
+      'PRAGMA table_info(shared_posts)'
+    )
+    const byName = Object.fromEntries(columns.map((c) => [c.name, c]))
+
+    expect(byName['deleted_at']?.type).toBe('TEXT')
+    expect(byName['deleted_at']?.notnull).toBe(0)
+    expect(byName['deleted_at']?.dflt_value).toBeNull()
+  })
+})

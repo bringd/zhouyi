@@ -21,6 +21,10 @@ migrations_dir = "src/db/migrations"
 FRONTEND_ORIGIN = "https://orix-studio.pages.dev"
 SHARE_PAYLOAD_VERSION = "1"
 SHARE_AI_SUMMARY_MAX = "1000"
+# Community write switch. "1" = publish / reply / withdraw allowed.
+# Set a Worker secret with the same name to "0" to stop writes (503
+# feed_write_disabled) without touching reads; secrets override vars.
+FEED_WRITE_ENABLED = "1"
 
 [env.staging]
 [[env.staging.d1_databases]]

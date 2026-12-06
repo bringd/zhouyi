@@ -12,10 +12,12 @@ import {
   listFeed,
   getPost,
   addReply,
+  withdrawPost,
   type SharedPost,
   type SharedReply,
   type FeedDetailResponse,
 } from '@/lib/feed'
+import { refreshAuth } from '@/lib/auth'
 
 /**
  * Community feed — list + detail view of published divination
@@ -175,6 +177,9 @@ function FeedDetail({ postId, onBack }: { postId: string; onBack: () => void }) 
   const [replyDraft, setReplyDraft] = useState('')
   const [replyBusy, setReplyBusy] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
+  const [viewerId, setViewerId] = useState<string | null>(null)
+  const [withdrawArmed, setWithdrawArmed] = useState(false)
+  const [withdrawBusy, setWithdrawBusy] = useState(false)
 
   const refresh = useCallback(() => {
     let cancelled = false
@@ -192,6 +197,25 @@ function FeedDetail({ postId, onBack }: { postId: string; onBack: () => void }) 
 
   useEffect(refresh, [refresh])
 
+  // The withdraw entry only exists for the author, so we need to know who
+  // the viewer is. A failure here just hides the entry (the Worker is the
+  // authority and still answers 403 for anyone else).
+  useEffect(() => {
+    let cancelled = false
+    refreshAuth()
+      .then((auth) => {
+        if (cancelled) return
+        // `loading` carries no id — treat it as "unknown viewer".
+        setViewerId(auth.status === 'loading' ? null : auth.userId)
+      })
+      .catch(() => {
+        if (!cancelled) setViewerId(null)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
   const handleReply = async () => {
     if (replyDraft.trim().length === 0) return
     setReplyBusy(true)
@@ -206,6 +230,28 @@ function FeedDetail({ postId, onBack }: { postId: string; onBack: () => void }) 
       setTimeout(() => setToast(null), 1800)
     } finally {
       setReplyBusy(false)
+    }
+  }
+
+  const isAuthor = Boolean(
+    data && viewerId && data.post.authorId && data.post.authorId === viewerId,
+  )
+
+  const handleWithdraw = async () => {
+    if (withdrawBusy) return
+    setWithdrawBusy(true)
+    try {
+      await withdrawPost(postId)
+      setWithdrawArmed(false)
+      setToast('已撤回这条发布')
+      setTimeout(() => setToast(null), 1500)
+      onBack()
+    } catch (err) {
+      setWithdrawArmed(false)
+      setToast(err instanceof Error ? err.message : '撤回失败')
+      setTimeout(() => setToast(null), 1800)
+    } finally {
+      setWithdrawBusy(false)
     }
   }
 
@@ -231,6 +277,44 @@ function FeedDetail({ postId, onBack }: { postId: string; onBack: () => void }) 
 
       {data && (
         <PostDetail post={data.post} replies={data.replies} />
+      )}
+
+      {isAuthor && !withdrawArmed && (
+        <div className="mt-4 text-right">
+          <button
+            type="button"
+            onClick={() => setWithdrawArmed(true)}
+            className="inline-flex min-h-6 items-center text-xs text-ink-light/70 font-body underline hover:text-june-red"
+          >
+            撤回这条发布
+          </button>
+        </div>
+      )}
+
+      {isAuthor && withdrawArmed && (
+        <div className="mt-4 p-4 bg-june-red/5 border border-june-red/30 rounded-sm">
+          <p className="font-body text-sm text-ink">
+            撤回后，这条发布会从社区卦册中消失，别人也无法再打开它。
+          </p>
+          <div className="flex gap-2 mt-3">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setWithdrawArmed(false)}
+              disabled={withdrawBusy}
+            >
+              取消
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={handleWithdraw}
+              loading={withdrawBusy}
+            >
+              确认撤回
+            </Button>
+          </div>
+        </div>
       )}
 
       {data && (
