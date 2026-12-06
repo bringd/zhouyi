@@ -15,6 +15,19 @@ export type AppearanceId = (typeof APPEARANCE_IDS)[number]
 /** 默认外观：青岚书院 */
 export const DEFAULT_APPEARANCE: AppearanceId = 'qinglan'
 
+/**
+ * 暂时只保留一套外观（2026-12-06 决定：先放弃多风格，后续只做一套）。
+ *
+ * 非 `null` 时：
+ * - 启动时把已保存的其它外观回落到这个值（见 `src/main.tsx`）；
+ * - 顶栏与设置页的外观入口保持隐藏（见 `Header.tsx` / `Settings.tsx`）；
+ * - `index.html` 的预绘脚本直接用这个值，避免首帧闪出已下线外观的底色。
+ *
+ * 恢复多外观：把它改回 `null`，再去掉上面三处对它的引用即可——
+ * 三套外观的组件、样式、测试与验收脚本都原样保留着。
+ */
+export const FROZEN_APPEARANCE: AppearanceId | null = 'qinglan'
+
 export interface AppearanceOption {
   id: AppearanceId
   /** 正式名称 */

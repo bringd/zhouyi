@@ -76,8 +76,10 @@ export function Header({ className }: HeaderProps) {
           ))}
         </nav>
 
-        {/* 外观快捷入口：与设置页共用同一状态，点击即生效 */}
-        <AppearanceSwitcher className="site-header__appearance" />
+        {/* 外观快捷入口：与设置页共用同一状态，点击即生效。
+            暂时只保留一套外观（见 src/lib/appearance.ts 的 FROZEN_APPEARANCE），
+            入口先隐藏；组件本身与三套外观都原样保留，恢复时去掉 {false && …} 即可。 */}
+        {false && <AppearanceSwitcher className="site-header__appearance" />}
 
         {/* 桌面端设置入口；移动端在同一条栏位里另有一个（见下） */}
         <Link to="/settings" className="site-header__settings" aria-label="设置">

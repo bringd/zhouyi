@@ -107,8 +107,10 @@ export default function Settings() {
       <PageTitle title="设置" />
 
       <div className="max-w-2xl mx-auto space-y-6">
-        {/* 外观：与顶栏快捷入口共用同一状态，点击即生效 */}
-        <AppearancePicker />
+        {/* 外观：与顶栏快捷入口共用同一状态，点击即生效。
+            暂时只保留一套外观（见 src/lib/appearance.ts 的 FROZEN_APPEARANCE），
+            入口先隐藏；组件本身与三套外观都原样保留，恢复时去掉 {false && …} 即可。 */}
+        {false && <AppearancePicker />}
         {/* AI 解读 (BYOK) — Phase 1 hidden. Restore by removing {false && …} wrapper. */}
         {false && (
         <section className="p-6 bg-rice border-2 border-june-bronze rounded-md">
