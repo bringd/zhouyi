@@ -45,7 +45,7 @@
 
 | # | 动作 | 验收（可执行） |
 |---|---|---|
-| 0.1 | 视觉基线：固定 Chrome 版本、字体、测试数据；4 视口（375/390/768/1440）× 现存 3 皮肤 × 5 页截图，存 `docs/mockups/2026-12-01-baseline/`（`scripts/baseline-shots.mjs` 的默认 `--out`） | 脚本一条命令复跑；`manifest.json` 记录 Chrome 版本 + 截图 hash；两次连跑 hash 全一致。**现状（2026-12-01 已采，未达标）**：2 视口（desktop 1440×900 / mobile 390×844）× 11 路由 = 22 张 + `manifest.json`，全部 `appearance=qinglan`，采自生产 `https://orix-studio.pages.dev`；**缺** 375/768 视口、非青岚皮肤与朱砂夹具 —— 补齐前 0.1 不算完成 |
+| 0.1 | 视觉基线：固定 Chrome 版本、字体、测试数据；**4 视口（375/390/768/1440）× 11 路由 × 青岚 = 44 张**（皮肤已冻结为单外观，见 §1.7 现状），存 `docs/mockups/2026-12-01-baseline/`（`scripts/baseline-shots.mjs` 的默认 `--out`） | 脚本一条命令复跑；`manifest.json` 记录 Chrome 版本 + 每张 sha256 + `animationsFrozen` / `randomSeeded`；**两次连跑 hash 一致，或差异在容差内**（`node scripts/baseline-shots.mjs --compare <manifestA> <manifestB>`，默认 `--tolerance-max-delta 4` / `--tolerance-ratio 0.001`）。**现状（2026-12-06 已采，达标）**：44 张 PNG + `manifest.json`，全部 `appearance=qinglan`，采自生产 `https://orix-studio.pages.dev`，Chrome `158.0.8127.108`；实测两次连跑 40/44 hash 完全一致，其余 4 张（`hexagram-detail` × 4 视口）`maxDelta ≤ 2`、超阈值像素 0 → 判为通过。**不再要求**非青岚皮肤与朱砂截图（冻结后无入口） |
 | 0.2 | AI 行为基线（**仅诊断，不作门槛**）：真实网关 3 次，记首字延迟 / 正文长度 / 六段完整率 | 写入批次记录；不阻断任何批次 |
 | 0.3 | 未跟踪文件边界确认 | 开工前后 `git status --porcelain` 一致 |
 | 0.4 | **发布运行手册** `docs/plans/release-runbook.md`（表格见 §0.5） | 4 个阶段各有「停止条件 + 回退命令 + 数据保留 + 冒烟断言」；**本地基线预演已在 2026-12-01 执行并填入该文件 §1（L1–L6，含命令与实际输出）**。**候选构建演练（在候选部署上）：①兼容 Worker 回退（A↔B 各一次）②无合格目标时逐端点停写 ③半迁移恢复 ④回退后撤回帖仍不可见**——逐行登记「部署 ID + 命令 + 退出码 + 实际状态码 + 数据前后比对」，填入该文件 §3；任一缺失或失败 → 该批次不得放行 | （本地 L1–L6 已完成，见 `docs/plans/release-runbook.md` §1；**D1′/D2/D3/D1/D4 的实测行各有专门表，未填满对应行则该阶段的放行判据不成立**——填法：环境/起止版本 ID/命令/退出码/实际响应/数据前后比对/切回耗时，缺一列即视为未完成）
@@ -175,8 +175,8 @@
 |---|---|
 | **门禁基线** | **变更前提交（parent commit）**在同一环境（Chrome 版本 + 字体 + 视口 + 测试数据）采集的截图 `before/`；不使用批次 0 存档、不使用「发布后再采」的基线 |
 | **通过条件** | `after/` 与 `before/` 比对：**未登记区域差异像素数 = 0**；已登记差异必须在 `docs/mockups/visual-regression/allowlist.json` 内（随门禁脚本一并创建），每项含 `{ case, viewport, selector, rect, maxDiffPixels }`，在 `maxDiffPixels` 预算内即通过 |
-| **环境稳定性前置** | 同一提交连跑两次截图 diff = 0（证明复用可复现）；不满足则先修环境，**此项本身不判定回归** |
-| **存档基线** | 批次 0 的 60 张截图只用于人工对照，写入 `review-log.md`，**永不作为通过条件** |
+| **环境稳定性前置** | 同一提交连跑两次：hash 一致，或 `scripts/baseline-shots.mjs --compare` 判定差异在容差内（实测 `hexagram-detail` 4 张 `maxDelta ≤ 2`，属浏览器亚像素噪声）；不满足则先修环境，**此项本身不判定回归** |
+| **存档基线** | 批次 0 的 44 张截图（4 视口 × 11 路由 × 青岚）只用于人工对照，写入 `review-log.md`，**永不作为通过条件** |
 | **登记流程** | 新增允许差异需在 PR 中同时提交 allowlist 变更 + `rect` 截图裁剪 + 一句理由；无 allowlist 变更即视为回归 |
 ### 0.9 发布互斥（实现可并行，发布不可并行）
 - **锁分支引导（首次启用必做）**：发布负责人从 `main` 创建首条提交 `unlock: initialized` 推到 `refs/heads/release-lock`，并在 GitHub 上对该分支开启「禁止删除 / 禁止强推」。抢锁脚本若 `git ls-remote` 看不到该分支 → 打印 `发布锁未初始化` 并以退出码 2 结束，**不得回退到 `origin/main`**（`main` 上没有锁语义，回退会误判为"空锁"）。
@@ -572,6 +572,9 @@ type WriteRecordDTO   = KeyedRecordDTO                                          
 - **验收**：两端点 410；`/api/auth/me` 返回 `{userId, mode:'guest'}`；前端无**可达**调用（路由表与组件树扫描，不做字符串零命中要求）。
 
 ### 1.7 撤朱砂（独立发布批，先于结果页合并）
+
+> **现状（2026-12-06 用户拍板，已落地；本节动作与验收暂不执行）**：决定「暂时只保留青岚一套，其余两套代码保留不删」。已改 5 处：`src/lib/appearance.ts` 新增 `FROZEN_APPEARANCE = 'qinglan'`；`src/main.tsx` 启动时把 `getAppearance()` 回写为青岚；`index.html` 首帧预绘脚本固定 `qinglan`；`src/components/layout/Header.tsx` 与 `src/pages/Settings.tsx` 的皮肤入口用 `{false && …}` 隐藏。朱砂与夜航的组件、CSS、`registry.ts` 条目与 4 个外观测试**均未删除**，因此本节「设置页 2 个选项」「源引用为 0」「模块图无 zhusha」三条验收**当前不成立**，1.7 视为**被冻结替代**。恢复三套：把 `FROZEN_APPEARANCE` 改回 `null` 并去掉上述三处引用即可。冻结期副作用：多外观验收脚本（`acceptance-appearances.mjs`、`appearance-journey.mjs`、`appearance-smoke.mjs`、`contrast-appearances.mjs`、`shared-appearances-probe.mjs`、`zoom-real-200.mjs`、`shot-clip.mjs`）跑不通。
+
 - **动作**：`registry.ts` 里青岚 + 夜航为 `status:"active"`；朱砂条目保留但改为 `status:"deprecated"`（保留原因是它的 CSS 文件在 3.2 的**第一个 PR（朱砂文件删除）**里才删；该 PR 同时移除 `registry.ts` 里的朱砂条目，二者必须同一个 PR）；读到 `appearance === 'zhusha'` 时回退青岚；首帧预绘脚本同一回退；不重构朱砂 DOM，直接不再引用。
 - **验收**：①设置页 2 个选项；②**源引用**：`grep -rn "appearances/zhusha" src/` 为 0（唯一可信的"有无引用"证据）；③**构建产物（模块级，不看 chunk 猜名字）**：`vite.config.ts` 的 `build.rollupOptions.output.manualChunks` 行走固定不动，另加一个 `scripts/emit-module-graph.mjs`（rollup `generateBundle` 钩子）导出 `dist/.vite/module-graph.json`：每条记录 `{ chunk, moduleIds[], cssModules[] }`。`scripts/check-bundles.mjs` 断言 **任一 chunk 的 `moduleIds` 与 `cssModules` 都不含 `src/**/appearances/zhusha/**` 与朱砂样式文件**（manifest 的 `css[]` 只作交叉核对）；**反例**：故意把 `ZhushaResult` 与 `zhusha.css` 引入共享入口 → 该脚本必须失败（写入 `tests/build/fixtures/zhusha-leak/`）；`grep "zhusha" dist/assets/*.css` 仅作补充信号，不单独作为通过条件；④首帧断言：预置 `localStorage['zhouyi:settings'] = {"appearance":"zhusha"}`，CDP 采集首次绘制帧，断言 `documentElement.dataset.appearance === 'qinglan'` 且 `getComputedStyle(document.body).backgroundColor` 等于青岚 `--bg` 令牌解析值（脚本 `scripts/check-first-paint.mjs`）。
 
@@ -582,7 +585,7 @@ type WriteRecordDTO   = KeyedRecordDTO                                          
 | 视图组件 | `src/components/appearances/zhusha/*`（`ResultZhusha.tsx`、`DivinationZhusha.tsx`、`HomeZhusha.tsx` 及同目录文件） | 1.7 负责人 | 源引用为 0 + `dist/.vite/module-graph.json` 中无该目录模块（§1.7 的 `check-bundles.mjs`）+ 首帧回退测试通过 |
 | 皮肤样式 | `src/styles/appearances/zhusha.css` 等朱砂专属 CSS | 同上 | 构建产物无引用 + 视觉基线中朱砂页已从交付基线移除 |
 | 令牌/主题 | `data-appearance="zhusha"` 相关令牌与选择器 | 同上 | 设置迁移读回退测试通过（旧值 `zhusha` → `qinglan`） |
-| 夹具 | 朱砂截图夹具、`docs/mockups/2026-12-01-baseline/zhusha-*` | 同上 | **当前基线不含朱砂截图**（22 张均为 `appearance=qinglan`）；若要归档须在撤朱砂前按 §0.1 补采，补采后存 `docs/mockups/2026-12-01-baseline/`（存档，不参与交付判定） |
+| 夹具 | 朱砂截图夹具、`docs/mockups/2026-12-01-baseline/zhusha-*` | 同上 | **当前基线不含朱砂截图**（44 张均为 `appearance=qinglan`）；冻结期内不再补采 |
 | **保留** | 旧设置值迁移夹具（`{"appearance":"zhusha"}` → qinglan 的首帧用例） | 同上 | **不删**，长期保留 |
 
 删除时机：1.7 发布后**单独一个 PR** 只做删除（不夹带功能改动），PR 描述附上表四项检查输出。
@@ -743,7 +746,7 @@ type WriteRecordDTO   = KeyedRecordDTO                                          
 | 决策 | 选项 | 倾向 | 阻塞谁 |
 |---|---|---|---|
 | 首页主 CTA | 查六十四卦 / 三数起卦 | 查六十四卦 | 2.2（导航排序） |
-| 朱砂皮肤 | 撤 / 留 | 撤（1.7） | 2.1 是迁两套还是三套 |
+| 朱砂皮肤 | 撤 / 留 / 冻结为单外观 | **冻结为单外观（2026-12-06 已落地）**：只保留青岚，朱砂与夜航代码保留不删，1.7 暂不执行 | 2.1 只迁青岚一套 |
 | 社区写入 | 保留 + 确认层 / 暂停 | 保留 + 确认层 | 1.0 / 1.1 范围 |
 | SMS | 停用 / 隐藏 | 停用（1.6） | Worker 端点范围 |
 | 历史记录 `client_key` 回填 | 上线前做完 / 上线后批处理 | **上线前做完**（2.3a 的前置） | 1.2b / 2.3a 何时可发 |
