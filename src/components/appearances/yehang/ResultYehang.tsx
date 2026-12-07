@@ -184,10 +184,9 @@ export function ResultYehang({
                   {hasText
                     ? '解读仍在继续，请稍候…'
                     : aiPhase === 'thinking'
-                      ? '正在推演卦象，正文稍后落笔…'
+                      ? <AiThinkingHint />
                       : '正在循着卦象，整理此刻的启示…'}
                 </h3>
-                {aiPhase === 'thinking' && !hasText ? <AiThinkingHint /> : null}
                 <p>内容会随生成过程逐段出现，无需离开本页。</p>
               </div>
             ) : null}

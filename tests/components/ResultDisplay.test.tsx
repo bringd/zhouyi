@@ -76,7 +76,9 @@ describe("ResultDisplay", () => {
     )
     render(<MemoryRouter><ResultDisplay recordId={baseRecord.id} /></MemoryRouter>)
     fireEvent.click(screen.getByRole('button', { name: '卦象详解' }))
-    expect(await screen.findByText(/正在推演卦象/)).toBeInTheDocument()
+    expect(await screen.findByText(/推演中/)).toBeInTheDocument()
+    // The reasoning stream itself is never shown — only the "推演中" indicator.
+    expect(screen.queryByText(/先看动爻/)).not.toBeInTheDocument()
     await act(async () => {
       resolveGen({
         text: '## 卦象概要\n独一无二的解读正文',
@@ -84,7 +86,7 @@ describe("ResultDisplay", () => {
       })
     })
     await waitFor(() => {
-      expect(screen.queryByText(/正在推演卦象/)).not.toBeInTheDocument()
+      expect(screen.queryByText(/推演中/)).not.toBeInTheDocument()
     })
     expect(screen.getByText(/独一无二的解读正文/)).toBeInTheDocument()
   })
