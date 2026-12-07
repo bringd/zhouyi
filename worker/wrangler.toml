@@ -25,6 +25,11 @@ SHARE_AI_SUMMARY_MAX = "1000"
 # Set a Worker secret with the same name to "0" to stop writes (503
 # feed_write_disabled) without touching reads; secrets override vars.
 FEED_WRITE_ENABLED = "1"
+# Record write switch. "1" = create / update / delete records allowed.
+# Set a Worker secret with the same name to "0" to stop record writes
+# (503 records_write_disabled) while reads keep working; secrets
+# override vars.
+RECORDS_WRITE_ENABLED = "1"
 
 [env.staging]
 [[env.staging.d1_databases]]

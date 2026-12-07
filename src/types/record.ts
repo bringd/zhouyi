@@ -44,6 +44,16 @@ export interface UserRecord {
   /** 用户备注 */
   userNote?: string
 
+  /**
+   * 云端幂等键（RFC 4122 UUID）。
+   *
+   * 首次「收藏到云端卦册」时由 `src/lib/clientKey.ts` 生成并随
+   * `POST /api/records` 一起发送；写成功后回写到本地记录，重试 / 断网
+   * 重发时复用同一个键，服务端按 `(user_id, client_key)` 去重。
+   * 旧记录没有该字段，属正常——它们走服务端补键的兼容路径。
+   */
+  clientKey?: string
+
   /** schema 版本 */
   version: 1
 }

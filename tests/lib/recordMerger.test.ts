@@ -37,6 +37,8 @@ function cloudRecord(over: Partial<CloudRecord> = {}): CloudRecord {
     changedHexagramId: 5,
     aiInterpretation: null,
     userNote: null,
+    clientKey: null,
+    legacy: true,
     createdAt: 1_700_000_100_000,
     updatedAt: 1_700_000_100_000,
     ...over,
@@ -113,6 +115,24 @@ describe('mergeRecords', () => {
     )
     expect(item.question).toBeUndefined()
     expect(item.userNote).toBeUndefined()
+  })
+})
+
+describe('clientKey on list items', () => {
+  it('is undefined for a legacy cloud row (no key yet)', () => {
+    expect(toCloudListItem(cloudRecord()).clientKey).toBeUndefined()
+  })
+
+  it('carries the key of a backfilled cloud row', () => {
+    const key = '11111111-1111-4111-8111-111111111111'
+    const item = toCloudListItem(cloudRecord({ clientKey: key, legacy: false }))
+    expect(item.clientKey).toBe(key)
+  })
+
+  it('carries the key a local record got from the Worker', () => {
+    const key = '22222222-2222-4222-8222-222222222222'
+    expect(toLocalListItem(localRecord({ clientKey: key })).clientKey).toBe(key)
+    expect(toLocalListItem(localRecord()).clientKey).toBeUndefined()
   })
 })
 

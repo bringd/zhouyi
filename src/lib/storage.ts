@@ -19,6 +19,7 @@ import {
   normalizeAppearance,
   type AppearanceId,
 } from '@/lib/appearance'
+import { isClientKey } from '@/lib/clientKey'
 
 const RECORDS_KEY = 'zhouyi:records'
 const SETTINGS_KEY = 'zhouyi:settings'
@@ -153,6 +154,23 @@ export function updateRecordNote(id: string, note: string): boolean {
   const idx = records.findIndex((r) => r.id === id)
   if (idx < 0) return false
   records[idx] = { ...records[idx], userNote: note }
+  return writeJson(RECORDS_KEY, records)
+}
+
+/**
+ * 把云端幂等键（clientKey）写回本地记录。
+ *
+ * 键由 `src/lib/clientKey.ts` 生成并校验：非法值一律拒绝写入并返回 false，
+ * 避免把脏值带到 `POST /api/records` 触发 400。记录不存在时同样返回 false。
+ * 幂等：键与已存值相同时直接返回 true，不重写存储。
+ */
+export function setRecordClientKey(id: string, clientKey: string): boolean {
+  if (!isClientKey(clientKey)) return false
+  const records = getAllRecords()
+  const idx = records.findIndex((r) => r.id === id)
+  if (idx < 0) return false
+  if (records[idx].clientKey === clientKey) return true
+  records[idx] = { ...records[idx], clientKey }
   return writeJson(RECORDS_KEY, records)
 }
 

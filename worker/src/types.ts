@@ -20,4 +20,12 @@ export interface Env {
    * are unaffected. Set as a Worker secret for production.
    */
   FEED_WRITE_ENABLED?: string;
+  /**
+   * Record write switch (方案 §0.6 / §1.2). `1` (or unset) = writes allowed;
+   * `0` / `false` / `off` = `POST /api/records` and every records
+   * `PATCH` / `DELETE` (both the legacy `:id` path and the
+   * `by-client-key` path) answer `503 records_write_disabled`; `GET`
+   * is unaffected. Set as a Worker secret for production.
+   */
+  RECORDS_WRITE_ENABLED?: string;
 }

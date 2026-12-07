@@ -27,6 +27,12 @@ export interface RecordListItem {
   changedHexagramId: number
   question?: string
   userNote?: string
+  /**
+   * 云端幂等键（仅 `source === 'cloud'` 且已回填时有值）。
+   * 有键的云端行改/删走 `/api/records/by-client-key/:clientKey`；
+   * 没键的历史行（`legacy`）只能走旧 `/api/records/:id` 路径。
+   */
+  clientKey?: string
   /** True when a cached AI reading exists (badge in the list). */
   hasAiInterpretation: boolean
   /** The untouched origin object, so detail views can read every field. */
@@ -45,6 +51,7 @@ export function toLocalListItem(record: UserRecord): RecordListItem {
     changedHexagramId: record.changedHexagramId,
     question: record.question,
     userNote: record.userNote,
+    clientKey: record.clientKey,
     hasAiInterpretation: Boolean(record.aiInterpretation?.trim()),
     raw: record,
   }
@@ -62,6 +69,7 @@ export function toCloudListItem(record: CloudRecord): RecordListItem {
     changedHexagramId: record.changedHexagramId,
     question: record.question ?? undefined,
     userNote: record.userNote ?? undefined,
+    clientKey: record.clientKey ?? undefined,
     hasAiInterpretation: Boolean(record.aiInterpretation?.trim()),
     raw: record,
   }

@@ -341,6 +341,11 @@ describe("ResultDisplay", () => {
     expect(payload.changedHexagramId).toBe(2);
     expect(payload.movingLine).toBe(1);
     expect(payload.question).toBe(baseRecord.question);
+    // 幂等键：首次保存时生成，并写回本地记录，重试时复用。
+    expect(payload.clientKey).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+    );
+    expect(getRecord("test-record-1")?.clientKey).toBe(payload.clientKey);
 
     expect(await screen.findByRole("button", { name: /已收藏/ })).toBeDisabled();
     expect(await screen.findByText("已收藏到云端卦册")).toBeInTheDocument();
@@ -363,6 +368,57 @@ describe("ResultDisplay", () => {
     ).toBeInTheDocument();
     // Still retryable.
     expect(screen.getByRole("button", { name: /收藏到卦册/ })).toBeInTheDocument();
+  });
+
+  it("reuses the same clientKey when a failed save is retried", async () => {
+    saveRecord(baseRecord);
+    mockedSaveCloud
+      .mockRejectedValueOnce(new Error("HTTP 503 Service Unavailable"))
+      .mockResolvedValueOnce({ id: "cloud-9", createdAt: 1 });
+
+    render(
+      <MemoryRouter>
+        <ResultDisplay recordId="test-record-1" />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /收藏到卦册/ }));
+    expect(
+      await screen.findByText("云端暂不可用，记录已存本地"),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /收藏到卦册/ }));
+    await waitFor(() => expect(mockedSaveCloud).toHaveBeenCalledTimes(2));
+
+    const first = mockedSaveCloud.mock.calls[0][0] as Record<string, unknown>;
+    const second = mockedSaveCloud.mock.calls[1][0] as Record<string, unknown>;
+    expect(typeof first.clientKey).toBe("string");
+    // Same key → the Worker answers 200 with the existing row instead of
+    // creating a duplicate.
+    expect(second.clientKey).toBe(first.clientKey);
+  });
+
+  it("writes back the clientKey the server minted", async () => {
+    saveRecord(baseRecord);
+    const serverKey = "22222222-2222-4222-8222-222222222222";
+    mockedSaveCloud.mockResolvedValue({
+      id: "cloud-9",
+      createdAt: 1,
+      clientKey: serverKey,
+    });
+
+    render(
+      <MemoryRouter>
+        <ResultDisplay recordId="test-record-1" />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /收藏到卦册/ }));
+
+    await waitFor(() => expect(mockedSaveCloud).toHaveBeenCalledTimes(1));
+    await waitFor(() =>
+      expect(getRecord("test-record-1")?.clientKey).toBe(serverKey),
+    );
   });
 
   it('only requests interpretation after a click and persists the completed stream', async () => {

@@ -19,6 +19,8 @@
  *
  */
 
+import { isClientKey } from '@/lib/clientKey'
+
 export type RecordSource = 'local' | 'cloud'
 
 export type RecordType = 'three-number' | 'daily'
@@ -36,6 +38,13 @@ export interface CloudRecord {
   changedHexagramId: number
   aiInterpretation: string | null
   userNote: string | null
+  /**
+   * 幂等键（RFC 4122 UUID）。服务端补键或浏览器自带键都会回传；
+   * 未回填的历史行为 `null`。
+   */
+  clientKey: string | null
+  /** true = 没有 clientKey 的历史行，只能走旧 `/api/records/:id` 路径。 */
+  legacy: boolean
   /** epoch ms */
   createdAt: number
   /** epoch ms */
@@ -53,12 +62,19 @@ export interface CloudRecordInput {
   changedHexagramId: number
   aiInterpretation?: string
   userNote?: string
+  /**
+   * 幂等键。省略时由服务端补一个（兼容旧客户端），但那样重发就不去重了，
+   * 所以「收藏到云端」总是带上它（见 `src/lib/clientKey.ts`）。
+   */
+  clientKey?: string
 }
 
 export interface SavedRecordRef {
   id: string
   /** epoch ms (normalised from the Worker's ISO string) */
   createdAt: number
+  /** 服务端最终采用的幂等键；旧响应形状里没有则为 null。 */
+  clientKey: string | null
 }
 
 /** Raw row shape as it comes over the wire (timestamps may be strings). */
@@ -80,6 +96,9 @@ interface RawRecord {
   ai_interpretation?: string | null
   userNote?: string | null
   user_note?: string | null
+  clientKey?: string | null
+  client_key?: string | null
+  legacy?: boolean
   createdAt?: string | number | null
   created_at?: string | number | null
   updatedAt?: string | number | null
@@ -92,6 +111,44 @@ function getBaseUrl(): string {
   return ''
 }
 
+/** 带稳定 `code` 的请求失败——UI 按 `code` 分支，而不是按文案。 */
+export class RecordsError extends Error {
+  readonly code: string
+  readonly status: number
+
+  constructor(code: string, message: string, status: number) {
+    super(message)
+    this.name = 'RecordsError'
+    this.code = code
+    this.status = status
+  }
+}
+
+/** Worker 的稳定错误码 → 用户可读文案。 */
+export const RECORDS_ERROR_MESSAGES: Record<string, string> = {
+  records_write_disabled: '云端卦册暂时关闭写入，请稍后再试',
+  unauthenticated: '请先登录后再操作',
+  record_not_found: '这条记录已不存在',
+  RecordNotFound: '这条记录已不存在',
+  immutable_field: '这条记录里有不能修改的字段，已取消保存',
+  field_invalid: '填写的内容不符合要求，已取消保存',
+  ValidationError: '记录内容不符合要求，已取消保存',
+}
+
+/**
+ * 错误文案。带上状态码（`（HTTP 503）`）便于排查，也保证旧的
+ * `/HTTP 5\d\d/` 断言继续成立。
+ */
+export function messageForRecordsError(
+  code: string,
+  fallback: string,
+  status?: number,
+): string {
+  const friendly = RECORDS_ERROR_MESSAGES[code]
+  if (!friendly) return fallback
+  return typeof status === 'number' ? `${friendly}（HTTP ${status}）` : friendly
+}
+
 async function request(path: string, init?: RequestInit): Promise<Response> {
   const res = await fetch(getBaseUrl() + path, {
     ...init,
@@ -102,7 +159,23 @@ async function request(path: string, init?: RequestInit): Promise<Response> {
     },
   })
   if (!res.ok) {
-    throw new Error(`HTTP ${res.status} ${res.statusText}`.trim())
+    // 读一次错误体拿稳定 code；网关 502 之类非 JSON 体则按状态码兜底。
+    let code = ''
+    try {
+      const body = (await res.json()) as { error?: unknown } | null
+      if (body && typeof body.error === 'string') code = body.error
+    } catch {
+      code = ''
+    }
+    throw new RecordsError(
+      code || `http_${res.status}`,
+      messageForRecordsError(
+        code,
+        `HTTP ${res.status} ${res.statusText}`.trim(),
+        res.status,
+      ),
+      res.status,
+    )
   }
   return res
 }
@@ -172,6 +245,8 @@ function normaliseType(value: unknown): RecordType {
 /** Wire row → `CloudRecord`. Never throws on a malformed row. */
 export function normaliseRecord(raw: RawRecord): CloudRecord {
   const createdAt = toEpochMs(raw.createdAt ?? raw.created_at)
+  const keyCandidate = raw.clientKey ?? raw.client_key
+  const clientKey = isClientKey(keyCandidate) ? keyCandidate : null
   return {
     id: String(raw.id ?? ''),
     type: normaliseType(raw.type),
@@ -188,6 +263,10 @@ export function normaliseRecord(raw: RawRecord): CloudRecord {
       raw.aiInterpretation ?? raw.ai_interpretation,
     ),
     userNote: asNullableString(raw.userNote ?? raw.user_note),
+    clientKey,
+    // 服务端 `legacy = client_key IS NULL`；这里以「键是否可用」为准，
+    // 避免脏键被当成已回填行去走 by-client-key 路径。
+    legacy: clientKey === null,
     createdAt,
     updatedAt: toEpochMs(raw.updatedAt ?? raw.updated_at) || createdAt,
   }
@@ -215,7 +294,13 @@ export async function listCloudRecords(params?: {
   return rows.map(normaliseRecord)
 }
 
-/** Save one record to the cloud. */
+/**
+ * Save one record to the cloud.
+ *
+ * 带 `clientKey` 时是幂等的：同键重发拿到 `200` 与既有行，不会多出一条。
+ * 响应同时兼容两种形状——旧的顶层 `{ id, createdAt }` 与新的
+ * `{ id, createdAt, clientKey, record }`。
+ */
 export async function saveCloudRecord(
   input: CloudRecordInput,
 ): Promise<SavedRecordRef> {
@@ -223,10 +308,18 @@ export async function saveCloudRecord(
     method: 'POST',
     body: JSON.stringify(input),
   })
-  const body = await readJson<{ id?: string; createdAt?: string | number }>(res)
+  const body = await readJson<{
+    id?: string
+    createdAt?: string | number
+    clientKey?: string | null
+    record?: RawRecord
+  }>(res)
+  const row = body.record
+  const keyCandidate = body.clientKey ?? row?.clientKey ?? row?.client_key
   return {
-    id: String(body.id ?? ''),
-    createdAt: toEpochMs(body.createdAt),
+    id: String(body.id ?? row?.id ?? ''),
+    createdAt: toEpochMs(body.createdAt ?? row?.createdAt ?? row?.created_at),
+    clientKey: isClientKey(keyCandidate) ? keyCandidate : null,
   }
 }
 
@@ -247,4 +340,63 @@ export async function deleteCloudRecord(id: string): Promise<void> {
   await request(`/api/records/${encodeURIComponent(id)}`, {
     method: 'DELETE',
   })
+}
+
+// ---- by-client-key 路径（已回填 clientKey 的行优先走这里） ------------------
+
+/** `PATCH /api/records/by-client-key/:clientKey` 允许的四个字段。 */
+export interface CloudRecordPatch {
+  question?: string | null
+  aiInterpretation?: string | null
+  userNote?: string | null
+  movingLine?: number
+}
+
+function byClientKeyPath(clientKey: string): string {
+  return `/api/records/by-client-key/${encodeURIComponent(clientKey)}`
+}
+
+function notFound(): RecordsError {
+  return new RecordsError(
+    'record_not_found',
+    messageForRecordsError('record_not_found', 'HTTP 404 Not Found', 404),
+    404,
+  )
+}
+
+/**
+ * Read one keyed record. 只返回带键的行；未登录 / 非本人 / 不存在都抛
+ * `RecordsError{code:'record_not_found'}`（同一个形状，调用方无法区分）。
+ */
+export async function getCloudRecordByClientKey(
+  clientKey: string,
+): Promise<CloudRecord> {
+  const res = await request(byClientKeyPath(clientKey))
+  const body = await readJson<{ record?: RawRecord }>(res)
+  if (!body.record) throw notFound()
+  return normaliseRecord(body.record)
+}
+
+/**
+ * Patch one keyed record. 只能改 `question` / `aiInterpretation` /
+ * `userNote` / `movingLine`；传其他字段服务端回 `immutable_field`。
+ */
+export async function updateCloudRecordByClientKey(
+  clientKey: string,
+  patch: CloudRecordPatch,
+): Promise<CloudRecord> {
+  const res = await request(byClientKeyPath(clientKey), {
+    method: 'PATCH',
+    body: JSON.stringify(patch),
+  })
+  const body = await readJson<{ record?: RawRecord }>(res)
+  if (!body.record) throw notFound()
+  return normaliseRecord(body.record)
+}
+
+/** Delete one keyed record. Resolves on 204；重复删除抛 `record_not_found`。 */
+export async function deleteCloudRecordByClientKey(
+  clientKey: string,
+): Promise<void> {
+  await request(byClientKeyPath(clientKey), { method: 'DELETE' })
 }

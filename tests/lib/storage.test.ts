@@ -5,6 +5,7 @@ import {
   saveRecord,
   deleteRecord,
   updateRecordNote,
+  setRecordClientKey,
   getSettings,
   saveSettings,
   clearAllRecords,
@@ -186,5 +187,51 @@ describe('storage migration', () => {
     expect(records).toHaveLength(1)
     expect(records[0].version).toBe(1)
     expect(records[0].id).toBe('old-1')
+  })
+})
+
+describe('storage: setRecordClientKey', () => {
+  const KEY = '11111111-1111-4111-8111-111111111111'
+  /** Same shape, but with hex letters — `toUpperCase()` actually changes it. */
+  const KEY_WITH_LETTERS = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee'
+
+  beforeEach(() => {
+    localStorage.clear()
+    saveRecord(sampleRecord)
+  })
+
+  it('writes a valid key onto the record', () => {
+    expect(setRecordClientKey('test-1', KEY)).toBe(true)
+    expect(getRecord('test-1')?.clientKey).toBe(KEY)
+  })
+
+  it('is idempotent for the same key', () => {
+    expect(setRecordClientKey('test-1', KEY)).toBe(true)
+    expect(setRecordClientKey('test-1', KEY)).toBe(true)
+    expect(getRecord('test-1')?.clientKey).toBe(KEY)
+  })
+
+  it('rejects a malformed key without touching the record', () => {
+    for (const bad of [
+      '',
+      'not-a-uuid',
+      KEY_WITH_LETTERS.toUpperCase(),
+      `${KEY}x`,
+    ]) {
+      expect(setRecordClientKey('test-1', bad)).toBe(false)
+    }
+    expect(getRecord('test-1')?.clientKey).toBeUndefined()
+  })
+
+  it('returns false for an unknown record id', () => {
+    expect(setRecordClientKey('missing', KEY)).toBe(false)
+    expect(getRecord('test-1')?.clientKey).toBeUndefined()
+  })
+
+  it('does not disturb other records', () => {
+    saveRecord({ ...sampleRecord, id: 'test-2', createdAt: 1 })
+    expect(setRecordClientKey('test-1', KEY)).toBe(true)
+    expect(getRecord('test-2')?.clientKey).toBeUndefined()
+    expect(getRecord('test-1')?.userNote).toBeUndefined()
   })
 })

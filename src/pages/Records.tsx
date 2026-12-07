@@ -11,6 +11,8 @@ import {
   listCloudRecords,
   updateCloudRecordNote,
   deleteCloudRecord,
+  updateCloudRecordByClientKey,
+  deleteCloudRecordByClientKey,
 } from '@/lib/records'
 import type { CloudRecord, RecordSource } from '@/lib/records'
 import { mergeRecords } from '@/lib/recordMerger'
@@ -93,7 +95,10 @@ export default function Records() {
       refreshLocal()
       return
     }
-    const updated = await updateCloudRecordNote(item.id, note)
+    // 有幂等键的云端行走 by-client-key；没回填的历史行仍走旧 id 路径。
+    const updated = item.clientKey
+      ? await updateCloudRecordByClientKey(item.clientKey, { userNote: note })
+      : await updateCloudRecordNote(item.id, note)
     setCloudRecords((prev) =>
       prev.map((record) => (record.id === updated.id ? updated : record)),
     )
@@ -106,7 +111,11 @@ export default function Records() {
       }
       refreshLocal()
     } else {
-      await deleteCloudRecord(item.id)
+      if (item.clientKey) {
+        await deleteCloudRecordByClientKey(item.clientKey)
+      } else {
+        await deleteCloudRecord(item.id)
+      }
       setCloudRecords((prev) => prev.filter((record) => record.id !== item.id))
     }
     setSelected(null)

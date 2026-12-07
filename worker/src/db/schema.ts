@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer, index } from 'drizzle-orm/sqlite-core'
+import { sqliteTable, text, integer, index, uniqueIndex } from 'drizzle-orm/sqlite-core'
 
 /**
  * D1 (Cloudflare Workers SQLite) schema for zhouyi.
@@ -65,11 +65,24 @@ export const records = sqliteTable('records', {
   changedHexagramId: integer('changed_hexagram_id').notNull(),
   aiInterpretation: text('ai_interpretation'),
   userNote: text('user_note'),
+  /**
+   * 0004: client-generated identity key (RFC 4122 uuid, v1-v5).
+   * NULL for legacy rows until the backfill script fills them; the API
+   * exposes NULL as `clientKey: null` + `legacy: true`. Immutable once
+   * written; unique per user (see `idx_records_user_client_key`).
+   */
+  clientKey: text('client_key'),
   createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
   updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull(),
 }, (table) => ({
   userCreatedIdx: index('records_user_created_idx').on(table.userId, table.createdAt),
   userTypeIdx: index('records_user_type_idx').on(table.userId, table.type),
+  /**
+   * Upsert target for `POST /api/records` idempotency
+   * (`ON CONFLICT(user_id, client_key) DO UPDATE`). SQLite keeps NULLs
+   * distinct, so un-backfilled rows do not collide.
+   */
+  userClientKeyIdx: uniqueIndex('idx_records_user_client_key').on(table.userId, table.clientKey),
 }))
 
 /**

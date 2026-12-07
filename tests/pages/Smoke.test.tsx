@@ -14,6 +14,8 @@ vi.mock('@/lib/records', () => ({
   listCloudRecords: vi.fn().mockResolvedValue([]),
   updateCloudRecordNote: vi.fn(),
   deleteCloudRecord: vi.fn(),
+  updateCloudRecordByClientKey: vi.fn(),
+  deleteCloudRecordByClientKey: vi.fn(),
 }))
 
 // Helper: wrap a page with the same providers that `main.tsx` provides in prod.

@@ -5,11 +5,12 @@ import { Button } from '@/components/ui/Button'
 import { RESULT_VIEWS } from '@/components/appearances/registry'
 import { useAppearance } from '@/contexts/AppearanceContext'
 import { getHexagramById } from '@/lib/divination'
-import { getRecord, saveRecord } from '@/lib/storage'
+import { getRecord, saveRecord, setRecordClientKey } from '@/lib/storage'
 import { generateInterpretation, AIError } from '@/lib/ai'
 import { downloadCardPng, cardDataFromIds } from '@/lib/imageGen'
 import { publishPost, type PublishInput } from '@/lib/feed'
 import { saveCloudRecord } from '@/lib/records'
+import { createClientKey, isClientKey } from '@/lib/clientKey'
 import { getNickname, isNicknameSet } from '@/lib/nickname'
 import {
   PublishConfirm,
@@ -268,11 +269,28 @@ export function ResultDisplay({ recordId }: ResultDisplayProps) {
    * localStorage already holds this record (DivinationForm wrote it at
    * divination time), so this button only mirrors it to the Worker. A
    * failure therefore degrades to "local only" rather than losing data.
+   *
+   * 幂等：首次保存时生成 `clientKey` 并写回本地记录，之后任何重试 / 刷新
+   * 后再点都复用同一个键，Worker 按 `(user_id, client_key)` 去重（同键重发
+   * 返回既有行 200），不会因为重发而多出一条记录。键生成失败时宁可不发
+   * `clientKey`（退化成旧客户端行为），也不发一个非法键触发 400。
    */
   const handleSaveToRecords = async () => {
     if (savedCloudId || saveRecordBusy) return
     setSaveRecordBusy(true)
     try {
+      // 键必须从存储里读最新值，而不是 state 快照：第一次失败后 state 里的
+      // record 还没有键，重试时若按 state 生成新键就会在云端多出一条。
+      const storedKey = getRecord(record.id)?.clientKey
+      let clientKey = isClientKey(storedKey)
+        ? storedKey
+        : isClientKey(record.clientKey)
+          ? record.clientKey
+          : ''
+      if (!clientKey) {
+        clientKey = createClientKey()
+        if (clientKey) setRecordClientKey(record.id, clientKey)
+      }
       const saved = await saveCloudRecord({
         type: record.type,
         question: record.question,
@@ -284,7 +302,12 @@ export function ResultDisplay({ recordId }: ResultDisplayProps) {
         changedHexagramId: record.changedHexagramId,
         aiInterpretation: record.aiInterpretation,
         userNote: record.userNote,
+        ...(clientKey ? { clientKey } : {}),
       })
+      // 服务端补键（或纠正）时把最终键写回本地，下次重试才能命中同一条。
+      if (saved.clientKey && saved.clientKey !== clientKey) {
+        setRecordClientKey(record.id, saved.clientKey)
+      }
       setSavedCloudId(saved.id)
       showToast('已收藏到云端卦册')
     } catch (err) {

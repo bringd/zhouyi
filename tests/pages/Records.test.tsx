@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { HelmetProvider } from 'react-helmet-async'
 import Records from '@/pages/Records'
 import { clearAllRecords, saveRecord, getAllRecords } from '@/lib/storage'
-import { listCloudRecords, updateCloudRecordNote, deleteCloudRecord } from '@/lib/records'
+import { listCloudRecords, updateCloudRecordNote, deleteCloudRecord, updateCloudRecordByClientKey, deleteCloudRecordByClientKey } from '@/lib/records'
 import type { CloudRecord } from '@/lib/records'
 import type { UserRecord } from '@/types'
 
@@ -12,6 +12,8 @@ vi.mock('@/lib/records', () => ({
   listCloudRecords: vi.fn(),
   updateCloudRecordNote: vi.fn(),
   deleteCloudRecord: vi.fn(),
+  updateCloudRecordByClientKey: vi.fn(),
+  deleteCloudRecordByClientKey: vi.fn(),
 }))
 
 const mockedList = listCloudRecords as unknown as ReturnType<typeof vi.fn>
@@ -19,6 +21,15 @@ const mockedUpdateNote = updateCloudRecordNote as unknown as ReturnType<
   typeof vi.fn
 >
 const mockedDelete = deleteCloudRecord as unknown as ReturnType<typeof vi.fn>
+const mockedUpdateByKey = updateCloudRecordByClientKey as unknown as ReturnType<
+  typeof vi.fn
+>
+const mockedDeleteByKey = deleteCloudRecordByClientKey as unknown as ReturnType<
+  typeof vi.fn
+>
+
+/** A cloud row that already carries an idempotency key. */
+const KEY = '11111111-1111-4111-8111-111111111111'
 
 function localRecord(over: Partial<UserRecord> = {}): UserRecord {
   return {
@@ -50,6 +61,8 @@ function cloudRecord(over: Partial<CloudRecord> = {}): CloudRecord {
     changedHexagramId: 4,
     aiInterpretation: null,
     userNote: '旧云端备注',
+    clientKey: null,
+    legacy: true,
     createdAt: Date.parse('2026-10-05T10:00:00.000Z'),
     updatedAt: Date.parse('2026-10-05T10:00:00.000Z'),
     ...over,
@@ -72,6 +85,8 @@ describe('Records page', () => {
     mockedList.mockReset()
     mockedUpdateNote.mockReset()
     mockedDelete.mockReset()
+    mockedUpdateByKey.mockReset()
+    mockedDeleteByKey.mockReset()
   })
 
   it('shows the empty scroll when both sources are empty', async () => {
@@ -223,5 +238,44 @@ describe('Records page', () => {
 
     expect(screen.queryByRole('button', { name: '确认删除？' })).not.toBeInTheDocument()
     expect(mockedDelete).not.toHaveBeenCalled()
+  })
+
+  it('routes a keyed cloud row through by-client-key instead of the id path', async () => {
+    mockedList.mockResolvedValue([cloudRecord({ clientKey: KEY, legacy: false })])
+    mockedUpdateByKey.mockResolvedValue(
+      cloudRecord({ clientKey: KEY, legacy: false, userNote: '新的云端备注' }),
+    )
+    renderPage()
+
+    fireEvent.click((await screen.findByText('水雷屯')).closest('button')!)
+    fireEvent.change(await screen.findByLabelText('我 的 备 注'), {
+      target: { value: '新的云端备注' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: '保存备注' }))
+
+    await waitFor(() => {
+      expect(mockedUpdateByKey).toHaveBeenCalledWith(KEY, {
+        userNote: '新的云端备注',
+      })
+    })
+    expect(mockedUpdateNote).not.toHaveBeenCalled()
+    expect(await screen.findByText('备注已保存')).toBeInTheDocument()
+  })
+
+  it('deletes a keyed cloud row through by-client-key', async () => {
+    mockedList.mockResolvedValue([cloudRecord({ clientKey: KEY, legacy: false })])
+    mockedDeleteByKey.mockResolvedValue(undefined)
+    renderPage()
+
+    fireEvent.click((await screen.findByText('水雷屯')).closest('button')!)
+    fireEvent.click(await screen.findByRole('button', { name: '删除记录' }))
+    fireEvent.click(screen.getByRole('button', { name: '确认删除？' }))
+
+    await waitFor(() => expect(mockedDeleteByKey).toHaveBeenCalledWith(KEY))
+    expect(mockedDelete).not.toHaveBeenCalled()
+    await waitFor(() => {
+      expect(screen.queryByText('← 返回卦册')).not.toBeInTheDocument()
+    })
+    expect(screen.queryByText('水雷屯')).not.toBeInTheDocument()
   })
 })

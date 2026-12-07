@@ -40,3 +40,30 @@ describe('migration 0003: shared_posts soft delete', () => {
     expect(byName['deleted_at']?.dflt_value).toBeNull()
   })
 })
+
+describe('migration 0004: records client_key', () => {
+  it('adds a nullable client_key column and the per-user unique index', async () => {
+    await applyD1Migrations()
+
+    const columns = await runD1Query<{ name: string; type: string; notnull: number; dflt_value: string | null }>(
+      'PRAGMA table_info(records)'
+    )
+    const byName = Object.fromEntries(columns.map((c) => [c.name, c]))
+
+    expect(byName['client_key']?.type).toBe('TEXT')
+    expect(byName['client_key']?.notnull).toBe(0)
+    expect(byName['client_key']?.dflt_value).toBeNull()
+
+    const indexes = await runD1Query<{ name: string; unique: number }>(
+      'PRAGMA index_list(records)'
+    )
+    const target = indexes.find((i) => i.name === 'idx_records_user_client_key')
+    expect(target).toBeDefined()
+    expect(Number(target?.unique)).toBe(1)
+
+    const columnsOfIndex = await runD1Query<{ name: string }>(
+      "PRAGMA index_info('idx_records_user_client_key')"
+    )
+    expect(columnsOfIndex.map((c) => c.name)).toEqual(['user_id', 'client_key'])
+  })
+})
